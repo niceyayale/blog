@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码示例？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/代码示例-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>代码示例？快速就能上手的6种方法</h1><div class="meta">2026-12-02</div><article><h1 id="代码示例-快速就能上手的6种方法">代码示例？快速就能上手的6种方法</h1>
+<p>获取可运行的代码示例，最短的做法是打开在线示例库直接复制，但如果你更习惯在本地环境里操作，也有不少同样快捷的途径。下面按从常用到省事的顺序，列出6种能立刻用上的方法。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-系统自带代码片段功能">方法一：系统自带代码片段功能</h3>
+<p>Windows 和 macOS 都内置了文本替换能力，用来保存高频代码片段很顺手，不需要额外安装软件。</p>
+<p><strong>Windows 操作步骤：</strong></p>
+<ol>
+<li>按下 <code>Win + H</code> 打开系统剪贴板历史记录（如果提示未开启，去「设置 → 系统 → 剪贴板」打开「剪贴板历史记录」开关）。</li>
+<li>选中一段代码，按 <code>Ctrl + C</code> 复制，代码会自动进入剪贴板历史。</li>
+<li>需要粘贴时，按 <code>Win + V</code> 打开历史面板，点击对应条目即可。</li>
+<li>想固定某段代码，点击条目右侧的「…」→「固定」，它会一直保留在列表顶部。</li>
+</ol>
+<p><strong>macOS 操作步骤：</strong></p>
+<ol>
+<li>打开「系统设置 → 键盘 → 文本替换」。</li>
+<li>点击左下角「+」新增条目。</li>
+<li>「替换」栏输入一个短触发词（如 <code>;log</code>），「替换为」栏粘贴完整代码。</li>
+<li>在任意编辑器里输入 <code>;log</code> 后按空格，代码会自动展开。</li>
+</ol>
+<p>这个方法适合保存 5 到 20 行的短片段，比如常用的日志输出、日期格式化、CSS 重置等。剪贴板历史默认保留最近 25 条记录，固定条目不受此限制。</p>
+<h3 id="方法二-命令行工具直接抓取">方法二：命令行工具直接抓取</h3>
+<p>如果你已经知道代码托管平台上某个文件的原始地址，用命令行工具下载是速度最快的方式之一。</p>
+<p><strong>使用 curl 下载单个文件：</strong></p>
+<pre><code class="language-bash">curl -o example.js https://example.com/path/to/example.js</code></pre>
+<p><code>-o</code> 参数指定保存的文件名。如果只查看不保存，去掉 <code>-o</code> 直接输出到终端。</p>
+<p><strong>使用 wget 下载：</strong></p>
+<pre><code class="language-bash">wget -O example.js https://example.com/path/to/example.js</code></pre>
+<p><code>-O</code>（大写）同样指定输出文件名。wget 在断点续传方面表现更好，适合下载大文件。</p>
+<p><strong>批量下载多个文件：</strong></p>
+<pre><code class="language-bash">curl -O https://example.com/code/a.js -O https://example.com/code/b.js</code></pre>
+<p><code>-O</code>（大写）会按 URL 最后一段作为文件名保存。下载后可用 <code>ls -lh</code> 查看文件大小，确认下载完整。</p>
+<h3 id="方法三-代码编辑器内置代码片段">方法三：代码编辑器内置代码片段</h3>
+<p>VS Code、Sublime Text、JetBrains 系列都内置了代码片段管理，配置一次就能长期使用。</p>
+<p><strong>VS Code 操作步骤：</strong></p>
+<ol>
+<li>按 <code>Ctrl + Shift + P</code>（macOS 为 <code>Cmd + Shift + P</code>）打开命令面板。</li>
+<li>输入 <code>Snippets</code>，选择「配置用户代码片段」。</li>
+<li>选择「新建全局代码片段文件」，输入文件名（如 <code>my-snippets</code>）后回车。</li>
+<li>编辑打开的 JSON 文件，按以下格式添加：</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;Log to console&quot;: {
+    &quot;prefix&quot;: &quot;clog&quot;,
+    &quot;body&quot;: [&quot;console.log($1);&quot;, &quot;$2&quot;],
+    &quot;description&quot;: &quot;输出日志到控制台&quot;
+  }
+}</code></pre>
+<ol>
+<li>保存后，在编辑器输入 <code>clog</code> 按 Tab，就会展开为 <code>console.log();</code>，光标停在 <code>$1</code> 位置。</li>
+</ol>
+<p><code>prefix</code> 是触发词，<code>body</code> 是展开的代码，<code>$1</code>、<code>$2</code> 是光标跳转位置，<code>$0</code> 是最终停留位置。全局片段对所有文件生效，如果只想在 JavaScript 文件里用，第 3 步选择对应语言即可。</p>
+<h3 id="方法四-浏览器开发者工具复制示例">方法四：浏览器开发者工具复制示例</h3>
+<p>浏览器开发者工具不仅能调试，也能直接生成可复用的代码示例。</p>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>打开目标网页，按 <code>F12</code> 打开开发者工具。</li>
+<li>切换到「网络」（Network）标签页，刷新页面。</li>
+<li>点击任意一个请求，右侧面板会显示请求详情。</li>
+<li>右键点击请求名 →「复制」→「复制为 cURL」。</li>
+<li>粘贴到终端即可直接执行，得到完整的 HTTP 请求代码。</li>
+</ol>
+<p><strong>复制特定元素的样式或选择器：</strong></p>
+<ol>
+<li>在「元素」（Elements）面板中选中一个 DOM 节点。</li>
+<li>右键 →「复制」→「复制选择器」，得到 CSS 选择器字符串。</li>
+<li>右键 →「复制」→「复制样式」，得到该元素的所有内联样式。</li>
+</ol>
+<p>用「复制为 cURL」拿到的命令包含完整的请求头、Cookie 和请求体，适合在命令行复现接口请求。如果接口需要登录态，请确认复制的请求中包含有效的认证信息，否则执行时会返回 401 或 403。</p>
+<h3 id="方法五-版本控制平台-gist-功能">方法五：版本控制平台 Gist 功能</h3>
+<p>GitHub Gist 和 GitLab Snippets 都是专门用于分享代码片段的轻量服务，无需本地配置，浏览器操作即可。</p>
+<p><strong>GitHub Gist 操作步骤：</strong></p>
+<ol>
+<li>登录 GitHub，访问 <code>gist.github.com</code>。</li>
+<li>在「Gist description」填写描述，如「数组去重示例」。</li>
+<li>「Filename including extension」填写文件名，如 <code>dedupe.js</code>。</li>
+<li>在下方文本框粘贴代码内容。</li>
+<li>点击「Create public gist」或「Create secret gist」。公开的 Gist 会出现在搜索引擎结果中，私密的 Gist 只有知道链接的人能访问。</li>
+<li>创建后页面会显示唯一的 Gist ID（URL 中最后一段字符串），可用它直接拼接出原始文件地址：<code>https://gist.githubusercontent.com/用户名/Gist ID/raw/文件名</code>。</li>
+</ol>
+<p><strong>GitLab Snippets 操作步骤：</strong></p>
+<ol>
+<li>登录 GitLab，进入「新建 → Snippet」。</li>
+<li>填写标题和描述，粘贴代码。</li>
+<li>选择可见性（私有、内部、公开），点击「创建 Snippet」。</li>
+<li>创建后同样有唯一的 Snippet ID，用于拼接原始文件 URL。</li>
+</ol>
+<p>这两种方式都支持多文件，适合保存一组相关联的代码（如 HTML + CSS + JS 三件套）。</p>
+<h3 id="方法六-devexamples-在线完成">方法六：DevExamples 在线完成</h3>
+<p>这是最省事的一种。打开 DevExamples（devexamples.com）即用，不用安装任何软件，也不用配置本地环境。在首页搜索框输入关键词（如 <code>debounce</code>、<code>fetch</code>、<code>merge sort</code>），回车后列表会展示对应代码片段，每段代码上方有语言标签（JavaScript、Python、CSS 等）和简短描述。点击代码块右上角的「复制」按钮，整段代码就进入剪贴板，直接粘贴到你的编辑器里即可运行。页面还提供「预览」功能，部分示例能直接看到运行效果，方便确认代码符合预期。整个过程不需要注册账号，打开浏览器就能完成。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>系统自带功能</td><td>高频短片段，本地快速调用</td><td>否</td><td>1-2 分钟配置</td></tr>
+<tr><td>命令行工具</td><td>已知文件地址，批量下载</td><td>否（系统自带）</td><td>几秒到几十秒</td></tr>
+<tr><td>编辑器内置片段</td><td>长期项目开发，团队复用</td><td>是（编辑器本身）</td><td>5-10 分钟配置</td></tr>
+<tr><td>浏览器开发者工具</td><td>抓取接口请求、页面元素</td><td>否</td><td>1-2 分钟</td></tr>
+<tr><td>版本控制平台 Gist</td><td>分享代码、跨设备同步</td><td>否</td><td>2-3 分钟</td></tr>
+<tr><td>DevExamples 在线</td><td>临时查找、快速复制</td><td>否</td><td>30 秒以内</td></tr>
+</tbody></table>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：代码示例和代码片段有什么区别？</strong></p>
+<p>代码示例通常指一段完整可运行的代码，包含必要的上下文（如函数声明、依赖引入）；代码片段更偏向于一个语法单元（如一个函数体、一段样式声明）。实际操作中两者界限不绝对，但「示例」更强调能跑通，「片段」更强调可复用。</p>
+<p><strong>问：如何快速找到匹配自己技术栈的示例？</strong></p>
+<p>先确定语言和框架（如 React、Vue、Django），再在搜索时加上这些关键词。如果是在线示例库，优先看有「运行预览」的条目，能直接确认兼容性。本地方法（如编辑器片段）则靠你自己维护的代码库积累。</p>
+<p><strong>问：示例代码下载后运行报错怎么办？</strong></p>
+<p>先检查版本兼容性。比如 Python 2 和 3 语法不兼容，Node.js 的某些 API 在不同版本有差异。再检查依赖是否完整，下载的示例可能只包含核心逻辑，缺少 <code>import</code> 或 <code>require</code> 语句。最后对比示例的原始运行环境（如浏览器版本、操作系统）。</p>
+<p><strong>问：频繁使用同一段代码，用哪种方法最省时间？</strong></p>
+<p>如果每天都要用，方法三（编辑器内置片段）配置一次后每次调用只需 1 秒。如果只是偶尔用，方法六（在线示例库）不用维护任何配置。方法一（系统剪贴板）适合当天多次粘贴同一段代码，但重启后固定条目仍然保留。</p>
+<p><strong>问：团队协作时如何统一代码示例？</strong></p>
+<p>把示例代码放入版本控制仓库的 <code>examples/</code> 目录，或者用方法五（Gist/Snippets）创建公开片段，然后在团队 Wiki 或 README 中链接过去。约定示例的命名规则（如 <code>example-功能名-语言</code>），并标注适用的版本范围，能减少协作中的沟通成本。</p>
+<h2 id="结语">结语</h2>
+<p>6 种方法覆盖了从本地高频使用到在线快速查找的主要场景。前 5 种都能独立完成代码示例的获取或保存，不依赖任何外部服务；第 6 种适合临时起意、打开就用的情况。建议先花 10 分钟把方法三（编辑器内置片段）配置好，日常开发中遇到重复代码就顺手存进去，积累一段时间后，你会发现自己手边的「代码示例库」比任何在线搜索都快。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#codesnippets">codesnippets</a><a class="tag" href="/tags.html#tutorial">tutorial</a><a class="tag" href="/tags.html#programming">programming</a><a class="tag" href="/tags.html#examples">examples</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
