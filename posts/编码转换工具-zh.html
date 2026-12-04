@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编码转换工具？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/编码转换工具-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>编码转换工具？快速就能上手的6种方法</h1><div class="meta">2026-12-04</div><article><h1 id="编码转换工具-快速就能上手的6种方法">编码转换工具？快速就能上手的6种方法</h1>
+<p>遇到乱码、编码不匹配，或需要把文件从 GBK 转成 UTF-8 时，最短的做法是：用系统自带的记事本打开，另存为时选择目标编码。这个操作不装任何软件，30 秒内完成。如果你需要批量处理或更精细的控制，下面还有 5 种方法，从系统命令到在线工具，按需选用。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-windows-记事本-系统自带">方法一：Windows 记事本（系统自带）</h3>
+<p>适用于单个文本文件，操作最直接。</p>
+<ol>
+<li>右键点击文件，选择“打开方式” → “记事本”。</li>
+<li>如果文件显示乱码，说明当前编码和文件实际编码不一致。此时先不要另存，直接关闭记事本，改用“方法二”里的命令查看文件真实编码。</li>
+<li>如果显示正常，点击菜单栏“文件” → “另存为”。</li>
+<li>在“编码”下拉框中，选择目标编码（例如 UTF-8、ANSI、Unicode）。</li>
+<li>点击“保存”，覆盖原文件或另存为新文件。</li>
+</ol>
+<p>关键参数：目标编码选 UTF-8 时，文件会带 BOM（字节顺序标记），部分旧程序可能不兼容。若需无 BOM 的 UTF-8，请用方法二或方法三。</p>
+<h3 id="方法二-windows-powershell-系统自带命令行">方法二：Windows PowerShell（系统自带命令行）</h3>
+<p>适合批量转换或需要精确控制编码的场景。</p>
+<ol>
+<li>按 Win + X，选择“Windows PowerShell”或“终端”。</li>
+<li>进入文件所在目录，例如：<code>cd D:\data</code></li>
+<li>查看文件编码（可选但推荐）：<code>Format-Hex -Path 文件名.txt</code>，前几个字节若为 <code>EF BB BF</code> 则是 UTF-8 带 BOM，若为 <code>FF FE</code> 则是 UTF-16 LE。</li>
+<li>单文件转换命令（GBK 转 UTF-8）：</li>
+</ol>
+<pre><code class="language-powershell">Get-Content -Path &quot;old.txt&quot; -Encoding Default | Out-File -FilePath &quot;new.txt&quot; -Encoding utf8</code></pre>
+<p>参数说明：<code>-Encoding Default</code> 表示使用系统默认 ANSI 代码页（中文 Windows 下即 GBK），<code>-Encoding utf8</code> 表示输出为 UTF-8 带 BOM。若要去掉 BOM，改用 <code>-Encoding utf8NoBOM</code>（PowerShell 7 及以上版本支持）。</p>
+<ol>
+<li>批量转换当前目录下所有 <code>.txt</code> 文件：</li>
+</ol>
+<pre><code class="language-powershell">Get-ChildItem -Filter *.txt | ForEach-Object {
+    Get-Content $_.FullName -Encoding Default |
+    Out-File ($_.FullName + &quot;.utf8.txt&quot;) -Encoding utf8
+}</code></pre>
+<h3 id="方法三-linux-macos-命令行-iconv">方法三：Linux/macOS 命令行 iconv</h3>
+<p>跨平台的标准工具，支持编码种类最多。</p>
+<ol>
+<li>打开终端（macOS 按 Cmd + Space 输入 Terminal；Linux 按 Ctrl + Alt + T）。</li>
+<li>查看系统支持的编码列表：<code>iconv -l</code>（输出很长，可加 <code>| grep UTF</code> 过滤）。</li>
+<li>单文件转换：</li>
+</ol>
+<pre><code class="language-bash">iconv -f GBK -t UTF-8 input.txt &gt; output.txt</code></pre>
+<p>参数说明：<code>-f</code> 指定源编码，<code>-t</code> 指定目标编码，<code>&gt;</code> 重定向输出到新文件。如果源文件是 UTF-16，<code>-f</code> 改为 <code>UTF-16LE</code> 或 <code>UTF-16BE</code>。</p>
+<ol>
+<li>批量转换（将当前目录所有 <code>.csv</code> 从 GBK 转为 UTF-8）：</li>
+</ol>
+<pre><code class="language-bash">for f in *.csv; do iconv -f GBK -t UTF-8 &quot;$f&quot; &gt; &quot;${f%.csv}_utf8.csv&quot;; done</code></pre>
+<ol>
+<li>转换时若遇到非法字符，可加 <code>-c</code> 参数忽略无效序列：<code>iconv -f GBK -t UTF-8 -c input.txt &gt; output.txt</code>。</li>
+</ol>
+<h3 id="方法四-vs-code-编辑器">方法四：VS Code 编辑器</h3>
+<p>适合在编辑代码或文档时顺手完成转换，界面直观。</p>
+<ol>
+<li>打开 VS Code，点击“文件” → “打开文件”，选择目标文件。</li>
+<li>右下角状态栏显示当前编码（例如“GBK”或“UTF-8”）。点击该编码标签。</li>
+<li>在弹出的菜单中选择“通过编码保存”（Save with Encoding）。</li>
+<li>在顶部输入框中选择目标编码，例如 <code>UTF-8</code>。如果列表里没有，可输入编码名称后回车。</li>
+<li>保存文件。VS Code 会按新编码重新写入文件，原内容不会丢失。</li>
+</ol>
+<p>关键细节：如果文件是 GBK 编码，VS Code 打开时可能自动识别为 GBK 并正常显示。若显示乱码，先点击右下角编码，选择“重新打开以编码”（Reopen with Encoding），手动选择 GBK，待内容正常后再执行步骤 3-5。</p>
+<h3 id="方法五-python-脚本-需已安装-python-3">方法五：Python 脚本（需已安装 Python 3）</h3>
+<p>适合需要自定义转换规则、处理大量文件的场景。</p>
+<ol>
+<li>确认 Python 已安装：在终端输入 <code>python --version</code>，若输出 <code>Python 3.x.x</code> 即可。</li>
+<li>新建脚本文件 <code>convert_encoding.py</code>，内容如下：</li>
+</ol>
+<pre><code class="language-python">import os
+
+source_encoding = 'gbk'
+target_encoding = 'utf-8'
+source_dir = './'
+
+for filename in os.listdir(source_dir):
+    if filename.endswith('.txt'):
+        src_path = os.path.join(source_dir, filename)
+        dst_path = os.path.join(source_dir, filename[:-4] + '_utf8.txt')
+        with open(src_path, 'r', encoding=source_encoding) as f:
+            content = f.read()
+        with open(dst_path, 'w', encoding=target_encoding) as f:
+            f.write(content)
+        print(f'已转换: {filename}')</code></pre>
+<ol>
+<li>将脚本放在需要转换的目录下，运行：</li>
+</ol>
+<pre><code class="language-bash">python convert_encoding.py</code></pre>
+<ol>
+<li>若源文件是 UTF-16，将 <code>source_encoding</code> 改为 <code>'utf-16'</code>；若目标为 GBK，将 <code>target_encoding</code> 改为 <code>'gbk'</code>。注意：目标编码为 GBK 时，部分生僻字符可能无法转换，会抛出 <code>UnicodeEncodeError</code>，可在 <code>write</code> 前加 <code>errors='ignore'</code> 或 <code>errors='replace'</code> 处理。</li>
+</ol>
+<h3 id="方法六-uencoder-在线完成-最省事的一种">方法六：UEncoder 在线完成（最省事的一种）</h3>
+<p>打开即用，不用装软件。访问 uencoder.com，在页面中找到“文件编码转换”区域，上传需要转换的文件，选择源编码（如 GBK）和目标编码（如 UTF-8），点击“转换”按钮，几秒后下载转换后的文件。整个过程不需要注册、安装或配置，适合临时处理一两个文件，或者在无法安装命令行工具的受限环境中使用。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>记事本</td><td>单个文本文件，快速手动转换</td><td>否（系统自带）</td><td>约 30 秒</td></tr>
+<tr><td>PowerShell</td><td>Windows 批量转换，需要脚本化</td><td>否（系统自带）</td><td>约 1 分钟（含命令输入）</td></tr>
+<tr><td>iconv</td><td>Linux/macOS 服务器或终端环境，编码类型多</td><td>否（系统自带，Linux 通常预装）</td><td>约 10 秒/文件</td></tr>
+<tr><td>VS Code</td><td>编辑代码或文档时顺带转换，可视化操作</td><td>是（需安装 VS Code）</td><td>约 1 分钟</td></tr>
+<tr><td>Python 脚本</td><td>大量文件、自定义转换逻辑</td><td>是（需安装 Python 3）</td><td>约 5 分钟（含脚本编写）</td></tr>
+<tr><td>UEncoder</td><td>临时处理、无管理员权限、不想安装任何东西</td><td>否（浏览器即可）</td><td>约 1 分钟（含上传下载）</td></tr>
+</tbody></table>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q1：怎么判断一个文件是什么编码？</strong></p>
+<p>用 PowerShell 执行 <code>Format-Hex -Path 文件名.txt</code>，看前几个字节：<code>EF BB BF</code> 是 UTF-8 带 BOM，<code>FF FE</code> 是 UTF-16 LE，<code>FE FF</code> 是 UTF-16 BE。如果是 <code>3C 3F 78 6D</code>（即 <code>&lt;?xm</code>），可能是 XML 文件，看第二行声明的 <code>encoding=&quot;...&quot;</code> 属性。纯文本没有 BOM 时，可以用 iconv 尝试转换，如果 <code>iconv -f GBK -t UTF-8 file.txt</code> 不报错，说明大概率是 GBK。</p>
+<p><strong>Q2：转换后文件里的中文变成问号或乱码，怎么办？</strong></p>
+<p>通常是源编码判断错误。例如文件实际是 UTF-8，但你用 GBK 去读取，中文就会变成乱码。先确认源编码，再重新转换。如果转换过程中出现 <code>Illegal byte sequence</code>（iconv 报错），说明源编码不对或文件有损坏，可以尝试 <code>-c</code> 参数忽略错误字节。</p>
+<p><strong>Q3：UTF-8 带 BOM 和不带 BOM 有什么区别？</strong></p>
+<p>带 BOM 的文件开头有 3 个字节 <code>EF BB BF</code>，某些旧版 Windows 程序（如记事本老版本、部分 PHP 脚本）能识别，但有些程序会把它当作内容处理，导致输出多出隐藏字符。不带 BOM 更通用，但记事本打开时可能识别为 ANSI 而显示乱码。现代开发环境（VS Code、Python 3、Linux）推荐使用不带 BOM 的 UTF-8。</p>
+<p><strong>Q4：批量转换时，文件名里的中文会乱码吗？</strong></p>
+<p>在 Windows PowerShell 中，<code>Get-ChildItem</code> 输出的文件名默认是 Unicode，一般不会乱码。在 Linux 终端里，如果文件系统是 UTF-8，中文文件名也能正常处理。但如果你用 <code>iconv</code> 处理文件内容，文件名本身不会改变，除非你手动指定新文件名。建议转换时保留原文件名，另加后缀，避免覆盖原文件。</p>
+<p><strong>Q5：在线转换安全吗？会不会泄露文件内容？</strong></p>
+<p>UEncoder 这类在线工具需要上传文件到服务器才能转换，所以敏感文件（如密码、密钥、个人数据）不建议用在线方式。本地方法（记事本、PowerShell、iconv、VS Code、Python）全程在本地完成，文件不离开你的电脑。选择哪种方法，取决于你对文件保密性的要求。</p>
+<h2 id="结尾">结尾</h2>
+<p>编码转换的难点不在操作，而在正确判断源编码。只要确定源编码和目标编码，上述 6 种方法都能独立完成任务。日常单个文件用记事本，批量文件用 PowerShell 或 iconv，编辑代码时用 VS Code，需要精细控制用 Python，临时应急用 UEncoder。建议在转换前备份原文件，转换后抽查几个文件，确认中文显示正常即可。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#encoding">encoding</a><a class="tag" href="/tags.html#conversion">conversion</a><a class="tag" href="/tags.html#gbk">gbk</a><a class="tag" href="/tags.html#utf8">utf8</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
