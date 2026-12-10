@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>木马查杀？快速就能上手的6种方法（2026年12月版）</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/木马查杀-zh-2026-12-10.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>木马查杀？快速就能上手的6种方法（2026年12月版）</h1><div class="meta">2026-12-10</div><article><h1 id="木马查杀-快速就能上手的-6-种方法-2026-年-12-月版">木马查杀？快速就能上手的 6 种方法（2026 年 12 月版）</h1>
+<p>电脑突然变卡，或者网页总弹广告？八成是木马。</p>
+<p>别慌。我试过不少工具，发现全盘扫描与隔离才是核心。手动去删注册表？那太危险了，容易把系统搞崩。最短的路子是用 Windows Defender 扫一遍，或者用在线工具比对文件哈希。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-使用-windows-安全中心-defender">方法 1：使用 Windows 安全中心（Defender）</h3>
+<p>系统自带的 Defender 引擎，对付常见威胁足够了。不用额外装软件。</p>
+<p>进设置界面，点“隐私和安全性”，再找“Windows 安全中心”。打开“病毒和威胁防护”，在扫描选项里选“完全扫描”。这招很稳。它会检查所有文件，连隐藏文件夹都不放过。</p>
+<p>耗时看硬盘容量。我上次扫了 40 分钟，也有人要 2 小时。</p>
+<p>要是怀疑核心文件被篡改，启动&quot;Microsoft Defender 离线版”。重启后运行，独立于当前系统查杀。内存里的木马干扰不了它。扫完发现威胁，点“处理”，选“删除”或“隔离”。隔离的文件会被移到受保护文件夹，防止死灰复燃。</p>
+<h3 id="方法-2-linux-命令行工具-clamav">方法 2：Linux 命令行工具 ClamAV</h3>
+<p>Linux 服务器用户看这里。ClamAV 开源且高效。</p>
+<p>Ubuntu 下执行 <code>sudo apt install clamav</code> 就能装上。装完必须更新病毒库，否则没用。运行 <code>sudo freshclam</code>。</p>
+<p>全盘扫描用这条命令：<code>sudo clamscan -r /home -i -l /tmp/scan.log --max-filesize=100M</code>。</p>
+<p>简单解释下参数。<code>-r</code> 是递归扫描，<code>-i</code> 只显示感染文件，<code>-l</code> 指定日志路径。<code>--max-filesize</code> 限制 100MB，省资源。</p>
+<p>扫完看日志 <code>/tmp/scan.log</code>。找到标记为 <code>FOUND</code> 的路径，用 <code>rm</code> 删掉，或者 <code>mv</code> 移走。这坑我踩过，删错文件很麻烦，建议先备份。</p>
+<h3 id="方法-3-便携清洁工具-adwcleaner">方法 3：便携清洁工具 AdwCleaner</h3>
+<p>浏览器老被劫持？AdwCleaner 是个绿色软件，不用安装。</p>
+<p>从官方渠道下载压缩包，解压后右键管理员身份运行 <code>AdwCleaner.exe</code>。点“扫描”，它会查注册表项、浏览器扩展、启动项及计划任务。</p>
+<p>过程很快，约 60 秒。扫完列出检测项目，点“清除”。程序会提示重启。</p>
+<p>重启后桌面会有报告文件。里面记录了被删的具体路径，比如 <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code> 下的可疑键值。</p>
+<p>这方法专治网页弹窗频繁、主页被篡改。亲测有效。</p>
+<h3 id="方法-4-网络流量分析-wireshark">方法 4：网络流量分析 Wireshark</h3>
+<p>木马通常要和远程服务器通信。看流量能发现异常。</p>
+<p>安装 Wireshark，选网卡开始捕获。用过滤器 <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code> 筛查 SYN 扫描流量。</p>
+<p>观察连接持续时间。如果有 IP 保持长连接超过 5 分钟，且没有正常数据包交互，记下来。</p>
+<p>命令行里跑 <code>netstat -an | findstr ESTABLISHED</code> 查看活动连接。结合 Wireshark 数据，确认可疑端口，如 443、8080 或非标准高位端口。</p>
+<p>确认是某进程发起的异常连接，直接任务管理器结束它。然后删关联文件。这招适合懂网络的人。</p>
+<h3 id="方法-5-手动进程与服务审计">方法 5：手动进程与服务审计</h3>
+<p>自动扫描失效时，手动审计是最后手段。但风险也大。</p>
+<p>打开任务管理器，切到“详细信息”选项卡。点“打开文件所在位置”。如果打不开，或者路径指向临时文件夹，这进程高度可疑。</p>
+<p>检查“服务”选项卡，运行 <code>services.msc</code>。看服务的“恢复”选项卡。如果设置了“第一次失败时重新启动服务”且启动类型为“自动”，得核实描述。</p>
+<p>用命令 <code>sc query type= all state= all | findstr &quot;SERVICE_NAME&quot;</code> 列出所有服务。对比正常系统备份，删掉未知服务。</p>
+<p>别忘了计划任务。运行 <code>schtasks /query /fo LIST /v</code>，查找执行时间集中在凌晨的异常任务。小心手抖。</p>
+<h3 id="方法-6-在线文件信誉检测">方法 6：在线文件信誉检测</h3>
+<p>不确定文件性质？用在线服务。</p>
+<p>打开 opentrojan.com 网站，无需注册。将可疑文件上传至检测页面。系统会自动计算哈希值，比对全球威胁情报库。</p>
+<p>3 秒内返回结果。页面会显示该文件被多少安全引擎标记为恶意。</p>
+<p>若标记数量超过 5 个，建议直接删除。别犹豫。</p>
+<p>这方法适合处理从 U 盘复制的文件或邮件附件。避免本地运行导致感染。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Windows Defender</td><td>日常全盘扫描</td><td>否</td><td>30-120 分钟</td></tr>
+<tr><td>ClamAV</td><td>Linux 服务器审计</td><td>是</td><td>60-180 分钟</td></tr>
+<tr><td>AdwCleaner</td><td>浏览器劫持清理</td><td>否</td><td>5-10 分钟</td></tr>
+<tr><td>Wireshark</td><td>网络通信分析</td><td>是</td><td>15-30 分钟</td></tr>
+<tr><td>手动审计</td><td>自动扫描失效时</td><td>否</td><td>60 分钟以上</td></tr>
+<tr><td>在线检测</td><td>单文件信誉查询</td><td>否</td><td>3-5 秒</td></tr>
+</tbody></table>
+<h2 id="安全加固与预防">安全加固与预防</h2>
+<p>查杀完成，不是结束。还得修复漏洞，防止再次感染。</p>
+<p>运行 <code>sfc /scannow</code> 命令修复系统文件。检查 Windows 更新，确保补丁为最新。这步别偷懒。</p>
+<p>禁用不必要的服务，比如远程桌面服务。若无需使用，关了更安全。</p>
+<p>防火墙里设置入站规则，仅允许常用端口通过。</p>
+<p>定期备份重要数据至离线存储设备。避免勒索病毒加密后无法恢复。</p>
+<p>修改默认账户密码。使用包含大小写字母、数字及符号的 12 位以上复杂密码。</p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="扫描后文件被删除了怎么办">扫描后文件被删除了怎么办？</h3>
+<p>若误删系统文件，可从回收站恢复。</p>
+<p>若文件被隔离，进入安全中心“病毒和威胁防护”历史记录。选择“隔离”选项，点击“还原”。</p>
+<p>若文件已被彻底删除，需从备份恢复。或者重新安装相关软件。</p>
+<h3 id="为什么全盘扫描这么慢">为什么全盘扫描这么慢？</h3>
+<p>扫描速度受硬盘类型影响。机械硬盘速度约为 100MB/s，固态硬盘可达 500MB/s。</p>
+<p>若扫描速度低于 10MB/s，检查是否开启了节能模式。关闭后台下载任务，释放磁盘 I/O 资源。</p>
+<h3 id="手机也能查木马吗">手机也能查木马吗？</h3>
+<p>手机可通过安装安全软件进行扫描，但权限限制较多。</p>
+<p>建议开启“未知来源”安装限制，定期清理应用缓存。</p>
+<p>若手机出现电量异常消耗，可进入“电池”设置查看耗电应用。卸载可疑应用。</p>
+<h3 id="清除后还需要改密码吗">清除后还需要改密码吗？</h3>
+<p>若木马涉及键盘记录功能，必须修改所有账户密码。</p>
+<p>优先修改银行、邮箱及系统管理员账户。</p>
+<p>使用密码管理器生成新密码，确保不同平台密码不重复。</p>
+<h2 id="结尾">结尾</h2>
+<p>木马查杀是系统性工程。单一工具难以覆盖所有威胁。</p>
+<p>结合系统自带功能、命令行工具及在线检测，可构建多层防护体系。</p>
+<p>定期扫描与手动审计相结合，能有效降低安全风险。</p>
+<p>保持系统更新，培养良好上网习惯。这比任何工具都关键。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#security">security</a><a class="tag" href="/tags.html#malware">malware</a><a class="tag" href="/tags.html#scan">scan</a><a class="tag" href="/tags.html#removal">removal</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
