@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web3 scanner: 6 Quick Methods That Actually Work (Dec 2026)</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/web3-scanner-2026-12-16.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>Web3 scanner: 6 Quick Methods That Actually Work (Dec 2026)</h1><div class="meta">2026-12-16</div><article><h1 id="web3-scanner-6-quick-methods-that-actually-work-dec-2026">Web3 scanner: 6 Quick Methods That Actually Work (Dec 2026)</h1>
+<p>The quickest way to scan a Web3 project, token contract, or wallet address is to open a block explorer in your browser and paste the address or transaction hash into the search box. That single step gives you the contract code, token transfers, holder counts, and recent activity in under 10 seconds, with no software installation required. If you need to automate scanning or process multiple addresses, the command-line and scripting methods below handle that without extra GUI tools.</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-浏览器访问区块浏览器-系统自带功能">方法 1：浏览器访问区块浏览器（系统自带功能）</h3>
+<p>Every major blockchain network has a public block explorer that works entirely in a standard web browser. No installation, no configuration, no API keys.</p>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Open your browser (Chrome, Firefox, Safari, or Edge — any works).</li>
+<li>Navigate to the block explorer for the network you are scanning. For Ethereum mainnet, this is Etherscan; for BNB Chain, BscScan; for Polygon, Polygonscan; for Arbitrum, Arbiscan; for Optimism, Optimistic Etherscan; for Base, BaseScan.</li>
+<li>In the top search bar, paste one of the following:</li>
+</ol>
+<ul>
+<li>A wallet address (e.g., <code>0x742d35Cc6634C0532925a3b844Bc454e4438f44e</code>)</li>
+<li>A transaction hash (e.g., <code>0x5c504ed432cb511190b3c6c1a5f2f9f0b4f8f7e6d5c4b3a291807f6e5d4c3b2a</code>)</li>
+<li>A token contract address (e.g., <code>0xdAC17F958D2ee523a2206206994597C13D831ec7</code> for USDT)</li>
+</ul>
+<ol>
+<li>Press Enter or click the search icon.</li>
+<li>Review the results:</li>
+</ol>
+<ul>
+<li><strong>Contract tab</strong>: shows the verified Solidity source code, compiler version, and ABI.</li>
+<li><strong>Holders tab</strong>: shows top holder addresses and their percentage of total supply.</li>
+<li><strong>Transactions tab</strong>: lists all transfers, approvals, and swaps involving that address.</li>
+</ul>
+<ol>
+<li>For deeper analysis, click the &quot;Contract&quot; tab and then &quot;Read Contract&quot; to call any public view function directly (e.g., <code>balanceOf(address)</code> or <code>totalSupply()</code>).</li>
+</ol>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li>Network selection: you must match the explorer to the network where the contract is deployed. A token on Ethereum mainnet will not appear on BscScan.</li>
+<li>Address format: all EVM addresses are 42 characters long, starting with <code>0x</code>. If you paste a 40-character string, the explorer will not recognize it.</li>
+<li>Transaction hash format: 66 characters, starting with <code>0x</code>. Any shorter or longer string will return an error.</li>
+</ul>
+<p>This method works for any EVM-compatible chain. The same steps apply whether you are scanning a DeFi protocol, an NFT collection, or a token with a large holder distribution.</p>
+<h3 id="方法-2-命令行工具-cast-foundry">方法 2：命令行工具 cast（Foundry）</h3>
+<p>If you are comfortable with a terminal, <code>cast</code> from the Foundry toolchain gives you direct RPC access to any EVM network. It is fast, scriptable, and requires no GUI.</p>
+<p><strong>安装（macOS/Linux）：</strong></p>
+<pre><code class="language-bash">curl -L https://foundry.paradigm.xyz | bash
+foundryup</code></pre>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Open a terminal.</li>
+<li>Set your RPC URL. You can use a public endpoint or your own node. For example:</li>
+</ol>
+<p>   ``<code>bash    export RPC_URL=https://eth-mainnet.g.alchemy.com/v2/your-api-key    </code>`<code>    (Replace </code>your-api-key<code> with your actual Alchemy or Infura key. Public endpoints like </code>https://cloudflare-eth.com` also work but may be rate-limited.)</p>
+<ol>
+<li>Get the bytecode of a contract:</li>
+</ol>
+<p>   ``<code>bash    cast code 0xdAC17F958D2ee523a2206206994597C13D831ec7 --rpc-url $RPC_URL    </code>`<code>    This returns the full bytecode hex string. If the output is </code>0x`, the address is not a contract.</p>
+<ol>
+<li>Read the total supply of a token:</li>
+</ol>
+<p>   ``<code>bash    cast call 0xdAC17F958D2ee523a2206206994597C13D831ec7 &quot;totalSupply()(uint256)&quot; --rpc-url $RPC_URL    </code>``</p>
+<ol>
+<li>Get the balance of a specific wallet:</li>
+</ol>
+<p>   ``<code>bash    cast call 0xdAC17F958D2ee523a2206206994597C13D831ec7 &quot;balanceOf(address)(uint256)&quot; 0x742d35Cc6634C0532925a3b844Bc454e4438f44e --rpc-url $RPC_URL    </code>``</p>
+<ol>
+<li>Decode a transaction receipt:</li>
+</ol>
+<p>   ``<code>bash    cast receipt 0x5c504ed432cb511190b3c6c1a5f2f9f0b4f8f7e6d5c4b3a291807f6e5d4c3b2a --rpc-url $RPC_URL    </code>``    This shows gas used, logs, and the status (1 for success, 0 for failure).</p>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li><code>--rpc-url</code>: required for every call. Without it, <code>cast</code> defaults to <code>http://localhost:8545</code>, which is usually not running.</li>
+<li>Function signature: must match the ABI exactly. <code>&quot;balanceOf(address)(uint256)&quot;</code> is the correct format. If you omit the return type, <code>cast</code> may fail to decode the output.</li>
+<li><code>cast code</code> returns <code>0x</code> for EOAs (externally owned accounts). If you expect a contract and get <code>0x</code>, double-check the address.</li>
+</ul>
+<p>This method is ideal for batch scanning. You can write a shell loop to check 100 addresses in under a minute.</p>
+<h3 id="方法-3-metamask-钱包的区块浏览器集成">方法 3：MetaMask 钱包的区块浏览器集成</h3>
+<p>MetaMask, the most widely used browser wallet, has a built-in block explorer integration. You do not need to manually copy addresses into a separate website.</p>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Open your browser with the MetaMask extension installed.</li>
+<li>Click the MetaMask fox icon in the toolbar.</li>
+<li>If you want to scan a token contract, click the &quot;Tokens&quot; tab and select the token from your list.</li>
+<li>Click the three-dot menu (⋮) next to the token name.</li>
+<li>Select &quot;View on Etherscan&quot; (or the explorer name for your current network).</li>
+<li>A new tab opens with the token contract page. You can now see:</li>
+</ol>
+<ul>
+<li>The contract source code (if verified)</li>
+<li>The token's total supply and decimals</li>
+<li>The number of holders</li>
+<li>Recent transfers</li>
+</ul>
+<ol>
+<li>To scan a wallet address, click on your account name at the top of the MetaMask popup, then select &quot;Account details&quot; and &quot;View on Etherscan.&quot;</li>
+<li>The explorer page shows your transaction history, token holdings, and NFT assets.</li>
+</ol>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li>Network: MetaMask automatically routes you to the correct explorer based on the currently selected network. If you are on the Polygon network, it opens Polygonscan; on Arbitrum, it opens Arbiscan.</li>
+<li>If a token is not listed in your MetaMask, you can add it via &quot;Import tokens&quot; using its contract address. After importing, the &quot;View on Etherscan&quot; option becomes available.</li>
+<li>For non-EVM networks (e.g., Solana), MetaMask does not work. You would need a different wallet like Phantom.</li>
+</ul>
+<p>This method is the fastest for a single token you already hold in your wallet. It requires zero typing — just three clicks.</p>
+<h3 id="方法-4-python-的-web3-py-库">方法 4：Python 的 web3.py 库</h3>
+<p>For programmatic scanning, <code>web3.py</code> is the standard Python library. It allows you to query any contract, decode events, and build custom analytics pipelines.</p>
+<p><strong>安装：</strong></p>
+<pre><code class="language-bash">pip install web3</code></pre>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Create a new Python file, e.g., <code>scan.py</code>.</li>
+<li>Import the library and set up a connection:</li>
+</ol>
+<p>   ```python    from web3 import Web3</p>
+<p>   w3 = Web3(Web3.HTTPProvider('https://eth-mainnet.g.alchemy.com/v2/your-api-key'))    ``<code>    (Replace </code>your-api-key<code> with your actual key. If you do not have one, you can use </code>https://cloudflare-eth.com` but expect slower responses.)</p>
+<ol>
+<li>Verify the connection:</li>
+</ol>
+<p>   ``<code>python    print(w3.is_connected())  # True if connected    </code>``</p>
+<ol>
+<li>Define the contract address and ABI. For a standard ERC-20 token:</li>
+</ol>
+<p>   ```python    token_address = '0xdAC17F958D2ee523a2206206994597C13D831ec7'</p>
+<p>   minimal_abi = [        {            &quot;constant&quot;: True,            &quot;inputs&quot;: [],            &quot;name&quot;: &quot;totalSupply&quot;,            &quot;outputs&quot;: [{&quot;name&quot;: &quot;&quot;, &quot;type&quot;: &quot;uint256&quot;}],            &quot;type&quot;: &quot;function&quot;        },        {            &quot;constant&quot;: True,            &quot;inputs&quot;: [{&quot;name&quot;: &quot;_owner&quot;, &quot;type&quot;: &quot;address&quot;}],            &quot;name&quot;: &quot;balanceOf&quot;,            &quot;outputs&quot;: [{&quot;name&quot;: &quot;balance&quot;, &quot;type&quot;: &quot;uint256&quot;}],            &quot;type&quot;: &quot;function&quot;        }    ]</p>
+<p>   contract = w3.eth.contract(address=token_address, abi=minimal_abi)    ```</p>
+<ol>
+<li>Call the functions:</li>
+</ol>
+<p>   ```python    total_supply = contract.functions.totalSupply().call()    print(f&quot;Total supply: {total_supply / 10**6} USDT&quot;)  # USDT has 6 decimals</p>
+<p>   wallet = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e'    balance = contract.functions.balanceOf(wallet).call()    print(f&quot;Balance: {balance / 10**6} USDT&quot;)    ```</p>
+<ol>
+<li>To scan transaction history, use the <code>get_logs</code> method:</li>
+</ol>
+<p>   ```python    from eth_abi import decode_abi</p>
+<p>   # Get all Transfer events for the token in the last 1000 blocks    transfer_event = contract.events.Transfer()    logs = transfer_event.get_logs(fromBlock=w3.eth.block_number - 1000)</p>
+<p>   for log in logs:        decoded = transfer_event.process_log(log)        print(decoded['args']['from'], '-&gt;', decoded['args']['to'], decoded['args']['value'])    ```</p>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li><code>w3.eth.contract(address=..., abi=...)</code>: the ABI must match the contract exactly. If you use an incomplete ABI, you can only call functions defined in it. For a full ABI, fetch it from the block explorer's &quot;Contract&quot; tab.</li>
+<li>Decimals: always divide by <code>10**decimals</code>. USDT uses 6 decimals, USDC uses 6, and most other ERC-20s use 18. Check the <code>decimals()</code> function if unsure.</li>
+<li><code>fromBlock</code> and <code>toBlock</code>: for large scans, specify both. Scanning the entire chain history can take minutes and may hit RPC rate limits.</li>
+</ul>
+<p>This method is the most flexible for custom analysis, such as detecting large transfers or tracking whale movements.</p>
+<h3 id="方法-5-浏览器扩展-rabby-wallet">方法 5：浏览器扩展 Rabby Wallet</h3>
+<p>Rabby Wallet is a browser extension that includes a built-in &quot;Token Scanner&quot; feature. It works alongside your existing wallet setup and adds a scanning layer on top.</p>
+<p><strong>安装：</strong></p>
+<ol>
+<li>Go to the Chrome Web Store (or Firefox Add-ons) and search for &quot;Rabby Wallet.&quot;</li>
+<li>Click &quot;Add to Chrome&quot; and confirm.</li>
+<li>Click the Rabby icon in your browser toolbar to open it.</li>
+</ol>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Open Rabby Wallet and click the &quot;Address&quot; tab at the bottom.</li>
+<li>Paste any wallet address into the search field at the top.</li>
+<li>Rabby automatically scans the address and displays:</li>
+</ol>
+<ul>
+<li>The total portfolio value in USD</li>
+<li>A list of all tokens held, with their contract addresses</li>
+<li>The transaction history for that address</li>
+<li>Any NFT collections associated with the address</li>
+</ul>
+<ol>
+<li>Click on any token to see its contract details:</li>
+</ol>
+<ul>
+<li>The token's name, symbol, and decimals</li>
+<li>The contract address (click to copy)</li>
+<li>The number of holders (if available)</li>
+<li>Whether the contract is verified</li>
+</ul>
+<ol>
+<li>For a deeper scan, click the &quot;More&quot; button on any token and select &quot;View on Explorer&quot; to open the block explorer page.</li>
+</ol>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li>Rabby scans across multiple networks by default (Ethereum, BNB Chain, Polygon, Arbitrum, Optimism, Base). You can filter by network using the dropdown at the top.</li>
+<li>The scan takes 2–5 seconds for a typical wallet. For wallets with 100+ tokens, it may take up to 15 seconds.</li>
+<li>Rabby does not require you to import your private key. It is a watch-only scanner for any public address.</li>
+</ul>
+<p>This method is useful when you need a quick overview of a wallet without leaving the browser.</p>
+<h3 id="方法-6-web3fire-在线完成-最省事的一种">方法 6：Web3Fire 在线完成（最省事的一种）</h3>
+<p>If you want zero installation and zero configuration, Web3Fire (web3fire.com) is the most straightforward option. You open the site, paste the address or contract, and get the scan results immediately.</p>
+<p><strong>操作步骤：</strong></p>
+<ol>
+<li>Open your browser and navigate to web3fire.com.</li>
+<li>On the homepage, you will see a single input field labeled &quot;Enter address or transaction hash.&quot;</li>
+<li>Paste the wallet address, contract address, or transaction hash into the field.</li>
+<li>Click the &quot;Scan&quot; button (or press Enter).</li>
+<li>The results page loads within 2–3 seconds and displays:</li>
+</ol>
+<ul>
+<li>The address type (EOA or contract)</li>
+<li>The contract's verified source code (if applicable)</li>
+<li>The token's total supply, holders, and price (if available)</li>
+<li>The last 20 transactions involving that address</li>
+<li>A risk assessment summary (e.g., whether the contract has any flagged functions)</li>
+</ul>
+<ol>
+<li>No account creation or API key is needed. The service is fully web-based.</li>
+</ol>
+<p><strong>关键参数：</strong></p>
+<ul>
+<li>Web3Fire supports Ethereum mainnet, BNB Chain, Polygon, Arbitrum, and Optimism. For other networks, use the network selector in the top-right corner.</li>
+<li>The scan results are cached for 5 minutes. If you scan the same address twice within that window, the second scan loads instantly.</li>
+<li>For a contract address, the page includes a &quot;Read Contract&quot; button that lets you call any public function directly from the browser.</li>
+</ul>
+<p>This method is the fastest for a one-off scan when you are on a computer without any development tools installed. It is also the most accessible for non-technical users who just want to check if a token is legitimate.</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>浏览器访问区块浏览器</td><td>快速查看单个地址或交易，无需任何工具</td><td>否</td><td>10–30 秒</td></tr>
+<tr><td>命令行工具 cast</td><td>批量扫描、脚本化分析、CI 集成</td><td>是（Foundry）</td><td>1–5 秒/次</td></tr>
+<tr><td>MetaMask 集成</td><td>查看自己钱包中的代币</td><td>是（浏览器扩展）</td><td>5–15 秒</td></tr>
+<tr><td>Python web3.py</td><td>自定义数据分析、事件监听</td><td>是（Python 库）</td><td>2–10 秒/次</td></tr>
+<tr><td>Rabby Wallet</td><td>多网络钱包概览、无需私钥</td><td>是（浏览器扩展）</td><td>2–15 秒</td></tr>
+<tr><td>Web3Fire</td><td>一次性快速扫描，无安装</td><td>否</td><td>2–5 秒</td></tr>
+</tbody></table>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q1: 什么是 Web3 scanner？</strong></p>
+<p>A Web3 scanner is any tool that reads on-chain data from a blockchain network and presents it in a human-readable format. This includes block explorers, command-line utilities, and web-based services. A scanner can show you the source code of a smart contract, the token holders of an ERC-20, the transaction history of a wallet, or the current gas price. It does not require any private keys or signing capabilities — it is a read-only operation.</p>
+<p><strong>Q2: 我需要安装软件吗？</strong></p>
+<p>It depends on the method. Methods 1 (browser block explorer) and 6 (Web3Fire) require zero installation — you just need a web browser. Methods 2 (cast), 4 (web3.py), and 5 (Rabby) require installing a command-line tool, a Python library, or a browser extension respectively. Method 3 (MetaMask) requires the MetaMask extension, which you may already have if you use a Web3 wallet.</p>
+<p><strong>Q3: 能扫描代币合约吗？</strong></p>
+<p>Yes, all six methods can scan token contracts. For an ERC-20 token, you can retrieve the total supply, decimals, symbol, and the balance of any address. For a contract that is not verified, you can still read the bytecode and call functions if you know the ABI. For a verified contract, you can read the full Solidity source code directly from the block explorer.</p>
+<p><strong>Q4: 扫描结果可靠吗？</strong></p>
+<p>The data comes directly from the blockchain via RPC nodes or public APIs, so it is as reliable as the network itself. Block explorers and Web3Fire aggregate data from multiple sources and cross-check it. However, you should be aware that a contract's source code being verified does not guarantee it is safe — it only means the deployed bytecode matches the published source. Always check the contract's functions, especially any that allow minting, pausing, or changing ownership.</p>
+<p><strong>Q5: 能扫描非 EVM 链吗？</strong></p>
+<p>The methods described here are specific to EVM-compatible chains (Ethereum, BNB Chain, Polygon, Arbitrum, Optimism, Base, and others). For non-EVM chains like Solana or Cardano, you would need different tools. Solana uses Solscan or the Solana CLI, and Cardano uses CardanoScan. The general approach is the same: find the network's block explorer and paste the address or transaction ID.</p>
+<h2 id="结尾">结尾</h2>
+<p>Scanning Web3 data does not require a specialized background or a paid subscription. The six methods above cover every common scenario, from a quick check on a token contract to a fully automated batch analysis. Start with the browser-based methods (1 and 6) for speed, then move to the command-line or Python approaches (2 and 4) when you need repeatable, scriptable scans. All of them give you the same underlying on-chain data — the only difference is the interface and the level of automation. Pick the one that matches your workflow and you will be scanning Web3 projects in minutes, not hours.</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#web3">web3</a><a class="tag" href="/tags.html#scanner">scanner</a><a class="tag" href="/tags.html#blockchain">blockchain</a><a class="tag" href="/tags.html#ethereum">ethereum</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
