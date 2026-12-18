@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片压缩？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/图片压缩-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>图片压缩？快速就能上手的6种方法</h1><div class="meta">2026-12-18</div><article><h1 id="图片压缩-快速就能上手的6种方法">图片压缩？快速就能上手的6种方法</h1>
+<p>图片压缩最快的方式：单张图片直接用系统自带工具缩尺寸或降质量，一分钟内搞定；批量处理用命令行一条命令跑完；完全不想装任何东西，就用在线网页工具拖进去自动压。下面 6 种方法任选其一都能独立完成。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-windows-画图工具-系统自带">方法一：Windows 画图工具（系统自带）</h3>
+<ol>
+<li>右键图片 → 打开方式 → 选择「画图」。</li>
+<li>点击「重新调整大小」，选择「百分比」，把水平/垂直改成 50%，勾选「保持纵横比」，点确定。</li>
+<li>文件 → 另存为 → JPEG 图片，保存到新位置。</li>
+</ol>
+<p>尺寸减半通常能让文件体积降到原来的 30%~40%。如果不改尺寸，也可以只换保存格式：原图是 PNG 的话，另存为 JPEG 往往能减少 70% 以上的体积，代价是失去透明通道。</p>
+<p>macOS 用户用「预览」代替：打开图片 → 菜单栏「工具」→「调整大小」改尺寸 → 「文件」→「导出」，在导出对话框把「质量」滑块拖到 60%~70%。</p>
+<h3 id="方法二-命令行-imagemagick-适合批量">方法二：命令行 ImageMagick（适合批量）</h3>
+<p>安装 ImageMagick 后，单张压缩：</p>
+<pre><code>magick input.jpg -quality 80 output.jpg</code></pre>
+<p><code>-quality 80</code> 表示 JPEG 质量设为 80（取值 1~100，一般 70~85 是体积和画质的平衡点）。同时缩尺寸再加参数：</p>
+<pre><code>magick input.jpg -resize 1920x -quality 78 output.jpg</code></pre>
+<p><code>-resize 1920x</code> 表示把长边缩到 1920 像素，高度按比例自动计算。批量处理当前文件夹所有 JPG：</p>
+<pre><code>magick mogrify -path ./output -resize 1600x -quality 75 *.jpg</code></pre>
+<p>处理结果会输出到 output 子目录，不会覆盖原图，跑之前确认这个目录存在即可。</p>
+<h3 id="方法三-photoshop-的-存储为-web-所用格式">方法三：Photoshop 的「存储为 Web 所用格式」</h3>
+<ol>
+<li>打开图片，按 <code>Alt+Shift+Ctrl+S</code>（Mac 为 <code>Option+Shift+Command+S</code>）调出导出面板。</li>
+<li>右上角格式选 JPEG，品质预设选「高」或手动填 60~70。</li>
+<li>需要缩尺寸的话，在底部「图像大小」直接改宽度，比如改成 1200 像素。</li>
+<li>点「存储」。</li>
+</ol>
+<p>面板左下角会实时显示压缩后的文件大小和预计加载时间，可以一边调品质一边盯着数字，直到体积达标。装不起 Photoshop 可以用免费的 GIMP，路径是「文件」→「导出为」，导出时把「质量」从默认 90 调到 75 左右。</p>
+<h3 id="方法四-手机端用微信传输压缩">方法四：手机端用微信传输压缩</h3>
+<p>日常发朋友圈、发群里够用的压缩，手机上不用装任何 App：</p>
+<ol>
+<li>把图片发到微信「文件传输助手」，<strong>不要勾选「原图」</strong>，微信会自动压到约 100~300 KB。</li>
+<li>长按已发送的图片 → 保存到相册，得到的就是压缩后的版本。</li>
+</ol>
+<p>安卓手机的系统相册一般也有「编辑 → 调整大小」功能，iPhone 可以在相册里裁剪掉多余部分，像素减少体积自然下降。</p>
+<h3 id="方法五-专用命令行工具-jpegoptim-pngquant">方法五：专用命令行工具 jpegoptim / pngquant</h3>
+<p>只想压 JPG 或 PNG、不想动尺寸时，这两个工具是无损倾向的选择：</p>
+<pre><code># JPG：限制文件不超过原大小的 80%，可重复执行逐步收紧
+jpegoptim --max=80% *.jpg
+
+# PNG：有损压缩，质量区间 65~80，通常减 50%~70%
+pngquant --quality=65-80 --ext .png *.png</code></pre>
+<p><code>--ext .png</code> 会直接覆盖原文件，跑之前先备份。macOS 用 <code>brew install jpegoptim pngquant</code> 安装，Ubuntu/Debian 用 <code>sudo apt install jpegoptim pngquant</code>。</p>
+<h3 id="方法六-在线完成-最省事的一种">方法六：在线完成（最省事的一种）</h3>
+<p>浏览器打开 TinyPNG 这类在线图片压缩网站，不用注册、不用装软件：把图片拖进页面，几秒后显示压缩比例，逐张点下载即可。免费版一次最多拖 20 张，单张不超过 5 MB，超过就分批处理。PNG 转 JPEG、改尺寸这类需求，Squoosh 等网页工具同样打开即用，还能在页面上实时拖动质量滑块对比画质。适合临时处理一两张、或者在一台没装任何软件的电脑上应急。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Windows 画图 / macOS 预览</td><td>单张图片快速处理</td><td>否（系统自带）</td><td>1 分钟内</td></tr>
+<tr><td>ImageMagick 命令行</td><td>批量、需要固定尺寸和质量</td><td>是</td><td>几秒到几分钟</td></tr>
+<tr><td>Photoshop / GIMP</td><td>需要精细控制画质</td><td>是</td><td>每张 1~3 分钟</td></tr>
+<tr><td>微信传输</td><td>手机上日常分享够用</td><td>否</td><td>半分钟</td></tr>
+<tr><td>jpegoptim / pngquant</td><td>只压体积不改尺寸的批量任务</td><td>是</td><td>几秒</td></tr>
+<tr><td>在线工具</td><td>临时处理、不想装软件</td><td>否</td><td>1~2 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="过度压缩导致画质崩坏">过度压缩导致画质崩坏</h3>
+<p>JPEG 质量低于 50 时会出现明显的块状伪影和色带，尤其是渐变天空、人像皮肤区域。建议从质量 80 开始往下试，每降 5 看一次效果，别一步降到 40。</p>
+<h3 id="png-转-jpeg-丢失透明背景">PNG 转 JPEG 丢失透明背景</h3>
+<p>带透明通道的 Logo、图标另存为 JPEG 后，透明区域会变成黑色或白色。这类图应该保留 PNG 格式，用 pngquant 之类的有损 PNG 工具处理，或者导出为 WebP。</p>
+<h3 id="批量命令覆盖了原图">批量命令覆盖了原图</h3>
+<p><code>mogrify</code> 和带 <code>--ext</code> 参数的 jpegoptim 默认直接改写原文件，且不可恢复。跑批量命令前务必先复制一份原图到别的目录，或用 <code>-path</code> 输出到新文件夹。</p>
+<h3 id="分辨率没变-压完还是很慢">分辨率没变，压完还是很慢</h3>
+<p>上传到网页的图片如果尺寸超过实际显示区域（比如页面只显示 800 像素宽，图片却是 4000 像素），光降质量省不了多少。先把长边缩到 2 倍显示尺寸以内，再压质量，体积才能降到位。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：压缩会损坏原图吗？</strong></p>
+<p>有损压缩（JPEG 质量 80 以下、pngquant、微信传输）会永久损失部分细节，所以一定要保存到新文件或先备份。ImageMagick 用 <code>-quality 95</code> 以上接近视觉无损，但体积减少有限。</p>
+<p><strong>问：JPG、PNG、WebP 该怎么选？</strong></p>
+<p>照片类内容用 JPG 或 WebP；需要透明背景的图标、截图用 PNG 或 WebP；同一画质下 WebP 通常比 JPG 小 25%~35%，但要注意老设备和个别平台对 WebP 的兼容性。</p>
+<p><strong>问：为什么压完体积反而变大了？</strong></p>
+<p>用高质量参数重新保存一张已经被压过的图，或者格式转换方向不对（比如 JPG 转 PNG），都会让体积上涨。检查目标格式是否合理，质量参数是否设得过低再保存一次。</p>
+<p><strong>问：多少质量参数算合适？</strong></p>
+<p>网页展示的 JPEG 一般取 70~80；缩略图 60 左右就够；需要打印或二次编辑的素材保持 90 以上。判断标准是 100% 缩放下肉眼看不到明显伪影即可。</p>
+<p><strong>问：一次要处理几百张图怎么办？</strong></p>
+<p>选 ImageMagick 的 <code>mogrify</code> 或 jpegoptim 直接对整个文件夹执行命令，几秒钟到几分钟跑完。图形界面的 XnConvert 也支持批量任务，适合不熟悉命令行的情况。</p>
+<p>图片压缩本身不难，关键是先想清楚两个问题：这张图用在哪里、能接受多大体积。想清楚之后，从上面 6 种方法里挑一个对应的工具，几分钟就能把几百 MB 的图片目录压到可用的程度。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#image">image</a><a class="tag" href="/tags.html#compression">compression</a><a class="tag" href="/tags.html#jpeg">jpeg</a><a class="tag" href="/tags.html#webp">webp</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>

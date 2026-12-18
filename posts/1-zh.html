@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF 怎么转 Word？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/1-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>PDF 怎么转 Word？快速就能上手的6种方法</h1><div class="meta">2026-12-18</div><article><h1 id="pdf-怎么转-word-快速就能上手的6种方法">PDF 怎么转 Word？快速就能上手的6种方法</h1>
+<p>最短路径是：如果电脑上装了 Word 2013 及以上版本，直接用 Word 打开 PDF 文件，它会自动完成 PDF 转 Word 并变成可编辑文档，全程不到两分钟。没有 Office 或想批量处理的话，下面 6 种方法按场景任选一种都能独立完成，不需要都学会。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-用-word-直接打开-pdf-最简单">方法一：用 Word 直接打开 PDF（最简单）</h3>
+<p>适合电脑里已有 Microsoft Office 2013 及以上版本的人，操作只有三步：</p>
+<ol>
+<li>打开 Word，点击「文件 → 打开 → 浏览」，在文件类型下拉框里选中那份 PDF；</li>
+<li>Word 会弹出提示框，说明它将把 PDF 转换为可编辑的 Word 文档，点「确定」；</li>
+<li>转换完成后直接编辑，最后「另存为」选择 .docx 格式保存。</li>
+</ol>
+<p>关键限制：只对文本型 PDF 有效，扫描件（整页是图片的那种）转出来内容会变成一张图片，没法编辑文字。</p>
+<h3 id="方法二-用-wps-office-的转换功能">方法二：用 WPS Office 的转换功能</h3>
+<p>如果日常用的是 WPS，它内置了专门的 PDF 转 Word 入口：</p>
+<ol>
+<li>用 WPS 打开 PDF 文件；</li>
+<li>点击顶部菜单里的「转换」或「PDF 转 Word」（不同版本入口名称略有差异）；</li>
+<li>在弹出的设置窗口里选择页码范围（默认全部页面）、输出格式选 .docx；</li>
+<li>点「开始转换」，完成后到设定的输出目录找文件。</li>
+</ol>
+<p>注意免费版有页数和次数限制，超出时会提示开通会员；只是偶尔转几个小文件的话，免费额度通常够用。</p>
+<h3 id="方法三-pdf2docx-命令行-批量自动化的好办法">方法三：pdf2docx 命令行（批量自动化的好办法）</h3>
+<p>适合会一点命令行、需要批量转换或想写进脚本的人。pdf2docx 是基于 Python 的开源工具：</p>
+<ol>
+<li>先装 Python 3.7 或更高版本，然后执行 <code>pip install pdf2docx</code>；</li>
+<li>单文件转换：<code>pdf2docx convert &quot;D:\docs\报告.pdf&quot; &quot;D:\docs\报告.docx&quot;</code>；</li>
+<li>只转部分页：加 <code>--pages</code> 参数，例如 <code>pdf2docx convert input.pdf output.docx --pages 1-5</code>；</li>
+<li>批量转换可以在 PowerShell 里写一行循环：<code>Get-ChildItem *.pdf | ForEach-Object { pdf2docx convert $_.Name ($_.BaseName + &quot;.docx&quot;) }</code>。</li>
+</ol>
+<p>它对文本型 PDF 的还原度不错，表格也能保留，但遇到加密文件会直接报错。</p>
+<h3 id="方法四-libreoffice-无界面转换">方法四：LibreOffice 无界面转换</h3>
+<p>适合没有网络、或者想在开源环境下用脚本批量处理的场景。LibreOffice 支持把 PDF 导入 Writer 再转成 docx：</p>
+<ol>
+<li>从官网安装 LibreOffice（免费的完整办公套件）；</li>
+<li>打开命令行，执行：</li>
+</ol>
+<p>   <code>&quot;C:\Program Files\LibreOffice\program\soffice.exe&quot; --headless --infilter=&quot;writer_pdf_import&quot; --convert-to docx --outdir D:\output &quot;D:\files\input.pdf&quot;</code></p>
+<ol>
+<li>关键参数说明：<code>--headless</code> 表示不弹窗口、纯后台运行；<code>--infilter=&quot;writer_pdf_import&quot;</code> 指定用 Writer 的 PDF 导入器；<code>--outdir</code> 是输出目录；</li>
+<li>把最后的文件参数换成通配符批量执行也可以。</li>
+</ol>
+<p>它的排版还原能力一般，复杂版面转换后可能需要手动微调，但胜在完全免费、可以集成到任何脚本里。</p>
+<h3 id="方法五-ocr-提取文字-专门对付扫描件">方法五：OCR 提取文字（专门对付扫描件）</h3>
+<p>扫描件、图片型 PDF 用前面的方法都转不出可编辑文字，只能走 OCR 这条路。两种顺手的方式：</p>
+<p><strong>微信电脑版截图识别</strong>：打开 PDF 显示要的那一页，按 <code>Alt + A</code> 截图，点工具条上的「文」字形图标做文字识别，识别结果直接复制粘贴到 Word 里，再简单排版即可。</p>
+<p><strong>PowerToys 文字提取</strong>：安装微软的 PowerToys（0.60 以上版本内置 Text Extractor 功能），按 <code>Win + Shift + T</code> 后框选屏幕区域，区域内的文字立即进入剪贴板，直接到 Word 里粘贴。</p>
+<p>这种方式丢掉了原排版，只保留文字内容，适合摘取扫描件里的段落，不适合整本转换。</p>
+<h3 id="方法六-ilovepdf-在线完成-最省事的一种">方法六：iLovePDF 在线完成（最省事的一种）</h3>
+<p>临时用一次、或者不在自己常用的电脑上，用 iLovePDF 在线完成 PDF 转 Word 是最省事的：打开浏览器访问它的网站，选择「PDF 转 Word」工具，上传文件，等几秒后下载转换好的文档，全程不用装任何软件。缺点是文件要上传到别人的服务器，涉及敏感内容的文件不建议走这条路。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 直接打开</td><td>手头有 Office，转单个文本型 PDF</td><td>不用（已有 Office）</td><td>1~2 分钟</td></tr>
+<tr><td>WPS 转换</td><td>日常用 WPS，偶尔转几个文件</td><td>需要</td><td>2~3 分钟</td></tr>
+<tr><td>pdf2docx 命令行</td><td>批量转换、想做成自动化脚本</td><td>需要（Python 环境）</td><td>装环境约 5 分钟，之后每个文件几秒</td></tr>
+<tr><td>LibreOffice 命令行</td><td>无网络环境、开源工作流、批量脚本</td><td>需要</td><td>每个文件几秒</td></tr>
+<tr><td>OCR 提取文字</td><td>扫描件、图片型 PDF</td><td>需要（微信或 PowerToys）</td><td>3~5 分钟</td></tr>
+<tr><td>iLovePDF 在线</td><td>临时用一次，或不在自己电脑上</td><td>不需要</td><td>1~2 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="扫描件直接转换-出来是空白或整页图片">扫描件直接转换，出来是空白或整页图片</h3>
+<p>判断方法很简单：在 PDF 阅读器里用鼠标试着选中一段文字，选不中的就是扫描件。这类文件用 Word、pdf2docx 转出来都是一张图，必须走方法五的 OCR 路线，别在其他方法上反复重试浪费时间。</p>
+<h3 id="命令行路径带空格导致报错">命令行路径带空格导致报错</h3>
+<p>执行 pdf2docx 或 soffice 命令时，如果文件路径里有空格或中文，Windows 的 cmd 和 PowerShell 都可能解析失败。解决办法是给整个路径套上英文双引号，例如 <code>&quot;D:\my docs\年度 报告.pdf&quot;</code>，漏一个引号都会报「找不到文件」。</p>
+<h3 id="表格和双栏排版转换后错位">表格和双栏排版转换后错位</h3>
+<p>即使是最理想的文本型 PDF，Word 转换后表格框线丢失、双栏内容串行也是常见现象。转换后先别急着交付，花一两分钟通读检查；如果错位严重，用 pdf2docx 重转一次对比效果，它对表格的处理通常比 Word 内置转换更完整。</p>
+<h3 id="加密或受权限保护的-pdf-转换直接失败">加密或受权限保护的 PDF 转换直接失败</h3>
+<p>带打开密码或权限限制的 PDF，Word 会提示无法读取，pdf2docx 会抛出加密相关错误。需要先用原密码解除限制（在 Adobe Reader 或对应工具里另存一份无密码版本），再执行转换，这一步没有任何绕过技巧，前提是你本来就知道密码。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q：转换后格式全乱了怎么办？</strong> 先换一个工具重试：Word 转换效果差时用 pdf2docx，反之亦然，两个引擎对排版的处理逻辑不同。如果都不理想，检查原 PDF 是不是扫描件或复杂版面，这类文件靠纯格式转换工具救不回来，只能 OCR 后手动排版。</p>
+<p><strong>Q：扫描版 PDF 能变成可编辑文档吗？</strong> 能，但必须经过 OCR。用方法五把文字提取出来再粘贴进 Word，识别准确率对印刷体文字通常在 95% 以上，表格、公式、手写内容的识别效果会明显下降，需要人工校对。</p>
+<p><strong>Q：pdf2docx 报 EncryptedPdfError 是什么意思？</strong> 说明 PDF 有加密保护。先解除密码限制再转；如果是损坏的文件，重新获取一份完整的源文件。</p>
+<p><strong>Q：手机上怎么转？</strong> 用手机浏览器打开任意一个在线转换工具即可完成，操作和电脑端一致；也可以装 WPS 手机版，在文档工具里找 PDF 转 Word 的入口。</p>
+<p><strong>Q：有没有不限页数、完全免费的方案？</strong> 有，pdf2docx 和 LibreOffice 都是开源免费且没有页数限制的，只是需要装环境。临时用一两次的话，WPS 的免费额度和在线工具反而更省时间。</p>
+<h2 id="写在最后">写在最后</h2>
+<p>这 6 种方法覆盖了从「手头就有一个文件」到「每周要批量处理几十份」的全部场景：日常偶尔转一两个，用 Word 或 WPS 打开就能搞定；要批量、要进脚本，pdf2docx 和 LibreOffice 的命令行方案一劳永逸；碰上扫描件就换 OCR。先用最顺手的一种试，效果不满意再换，整个过程不超过几分钟。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#pdfconversion">pdfconversion</a><a class="tag" href="/tags.html#word">word</a><a class="tag" href="/tags.html#python">python</a><a class="tag" href="/tags.html#ocr">ocr</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
