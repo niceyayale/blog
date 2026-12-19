@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to export word to pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-export-word-to-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to export word to pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-19</div><article><h1 id="how-to-export-word-to-pdf-快速就能上手的6种方法">how to export word to pdf？快速就能上手的6种方法</h1>
+<p>把 Word 文档转成 PDF，最快的路径是：直接在 Word 里按「文件 → 导出 → 创建 PDF/XPS」，两步完成，无需任何额外软件。如果电脑上没装 Word，用 macOS 自带的导出功能或一条命令行指令同样能解决。下面按顺序给出 6 种可独立完成 Word 转 PDF 的做法，你可以根据自己的设备和场景直接照做。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-word-自带导出功能-windows-mac-通用">方法一：Word 自带导出功能（Windows / Mac 通用）</h3>
+<p>这是装了 Microsoft Word 的人最快的做法，全程不到 30 秒：</p>
+<ol>
+<li>打开需要转换的 docx 文档。</li>
+<li>点击左上角「文件」→「导出」→「创建 PDF/XPS 文档」→「创建 PDF/XPS」。</li>
+<li>在弹出的保存窗口里选好存储位置和文件名，点击「发布」。</li>
+</ol>
+<p>关键参数：点「选项」按钮后有两个值得留意的勾选项——「ISO 19005-1 兼容 (PDF/A)」勾上后会按归档标准输出，字体全部内嵌，适合需要长期保存或打印的文档；「带书签的文档结构」勾上后，PDF 会保留 Word 的标题层级，生成侧边栏目录书签，长文档务必勾选。</p>
+<h3 id="方法二-wps-office-输出为-pdf">方法二：WPS Office 输出为 PDF</h3>
+<p>国内很多人电脑上装的是 WPS，它同样能独立完成转换：</p>
+<ol>
+<li>用 WPS 打开 docx 文档。</li>
+<li>点击「文件」→「输出为 PDF」。</li>
+<li>在设置窗口确认输出范围（默认「全部」，也可以只输出第 3 到第 10 页这类指定页码），点击「开始输出」。</li>
+</ol>
+<p>关键参数：如果文档里有批注，记得在设置里把「批注」一项设为不导出，否则批注会一并印进 PDF；需要保证文档不被随意修改时，可以在「权限」里设置禁止编辑和禁止打印的密码。</p>
+<h3 id="方法三-macos-系统自带功能">方法三：macOS 系统自带功能</h3>
+<p>Mac 用户即使完全不装 Office，也有两条路：</p>
+<p>路径 A（Pages）：用 Pages 打开 docx → 菜单栏「文件」→「导出为」→「PDF」→ 图像质量选「最好」→ 点「下一步」保存。注意 Pages 对复杂排版的兼容性有限，导出前先检查分页和字体是否正常。</p>
+<p>路径 B（打印对话框）：任何能打开 docx 的应用里按 Command + P，在打印窗口左下角点击「PDF」下拉按钮 → 选「存储为 PDF」。关键参数：点「PDF」下拉里的「纸张大小」可以指定 A4 或 Letter；点下方「显示详细信息」可设置每页张数和纸张方向。</p>
+<h3 id="方法四-libreoffice-命令行转换">方法四：LibreOffice 命令行转换</h3>
+<p>LibreOffice 免费开源，装好后自带一个能脱离图形界面运行的转换命令，特别适合批量处理：</p>
+<pre><code class="language-bash">soffice --headless --convert-to pdf --outdir ~/Desktop 文档.docx</code></pre>
+<p>这条命令把当前目录下的「文档.docx」转成 PDF 并输出到桌面（<code>--outdir</code> 指定输出目录，不写则输出到当前目录）。批量转换可以直接用通配符：</p>
+<pre><code class="language-bash">soffice --headless --convert-to pdf *.docx</code></pre>
+<p>关键参数：LibreOffice 7.4 及以上版本支持用 FilterOptions 控制 PDF 质量，例如输出 PDF/A 归档格式：</p>
+<pre><code class="language-bash">soffice --headless --convert-to 'pdf:writer_pdf_Export:{&quot;SelectPdfVersion&quot;:{&quot;type&quot;:&quot;long&quot;,&quot;value&quot;:1}}' 文档.docx</code></pre>
+<p>其中 <code>value</code> 为 1 对应 PDF/A-1，17 对应 PDF 1.7。</p>
+<h3 id="方法五-docx2pdf-命令行工具-windows-mac">方法五：docx2pdf 命令行工具（Windows / Mac）</h3>
+<p>这是一个基于 Python 的小工具，底层调用的是本机的 Word 或 WPS 引擎，转换保真度高：</p>
+<ol>
+<li>先安装 Python（3.7 以上），然后在命令行执行：<code>pip install docx2pdf</code></li>
+<li>转换单个文件：<code>docx2pdf 报告.docx 报告.pdf</code></li>
+<li>批量转换当前目录所有 docx：<code>docx2pdf *.docx</code></li>
+</ol>
+<p>关键参数：第二个位置参数就是输出文件名，省略时会自动沿用原文件名只改扩展名；如果本机装的是 WPS 而不是 Word，工具会自动调用 WPS 的转换接口。</p>
+<h3 id="方法六-在线完成-最省事的一种">方法六：在线完成，最省事的一种</h3>
+<p>手头是别人的电脑、手机，或者只是临时转一个文件、不想安装任何东西，那么打开一个在线 Word 转 PDF 网站是最省事的：把 docx 拖进网页的上传框，等几秒钟进度条走完，点击下载按钮就能拿到 PDF，整个过程不到一分钟，打开即用、装都不用装。具体用哪个网站，见下文常见问题的回答。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 自带导出</td><td>电脑装有 Office 的日常转换</td><td>否（已有 Word）</td><td>约 30 秒</td></tr>
+<tr><td>WPS 输出为 PDF</td><td>使用 WPS 办公的用户</td><td>否（已有 WPS）</td><td>约 30 秒</td></tr>
+<tr><td>macOS 自带导出</td><td>Mac 用户、未装 Office</td><td>否</td><td>约 1 分钟</td></tr>
+<tr><td>LibreOffice 命令行</td><td>批量转换、服务器环境、写脚本</td><td>是（一次性安装）</td><td>首次安装数分钟，之后单文件数秒</td></tr>
+<tr><td>docx2pdf 命令行</td><td>会用命令行的用户批量处理</td><td>是（pip 一条命令）</td><td>安装约 1 分钟，之后单文件数秒</td></tr>
+<tr><td>在线工具</td><td>临时设备、手机、不想装软件</td><td>否</td><td>约 1 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="用-打印-生成的-pdf-丢了超链接和书签">用「打印」生成的 PDF 丢了超链接和书签</h3>
+<p>Windows 上很多人习惯按 Ctrl + P 选「Microsoft Print to PDF」虚拟打印机。这条路能出文件，但本质是「打印」，超链接、目录书签、文档结构全部丢失，文件体积也常常更大。需要保留这些内容时，请走方法一的「导出」路径，不要走打印路径。</p>
+<h3 id="转出来的-pdf-字体变了-排版乱了">转出来的 PDF 字体变了、排版乱了</h3>
+<p>docx 里用了特殊字体而对方电脑没装时，转换时字体会被替换，行高、分页跟着变。解决办法是在 Word 导出前进入「文件 → 选项 → 保存」，勾选「将字体嵌入文件」，或者导出时勾选「ISO 19005-1 兼容 (PDF/A)」，字体会被整体打包进 PDF。</p>
+<h3 id="命令行报错或卡住不动">命令行报错或卡住不动</h3>
+<p>两个高频原因：一是文件名带空格却没有加引号，写成 <code>soffice ... 我的 文档.docx</code> 会被拆成多个参数，正确写法是 <code>soffice ... &quot;我的 文档.docx&quot;</code>；二是 Linux 或 Mac 上 LibreOffice 正在图形界面运行，headless 模式会和已有实例冲突而静默失败，给命令加一个独立的用户目录参数即可：<code>-env:UserInstallation=file:///tmp/lo_pdf</code>。</p>
+<h3 id="把敏感文件传到在线工具">把敏感文件传到在线工具</h3>
+<p>在线转换的原理是把文件上传到对方服务器处理。合同、身份证扫描件、内部报表这类文件不要走这条路，宁可本地装个工具，或者用方法三的系统自带功能。</p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="转-pdf-之后还能再改回-word-吗">转 PDF 之后还能再改回 Word 吗？</h3>
+<p>可以。用 Word 直接打开这个 PDF（文件 → 打开），Word 2013 及以上版本会自动把 PDF 转回可编辑文档，标题、正文、表格基本能保留，但复杂排版（如文本框叠放、艺术字）会有损失，转回后建议通篇检查一遍。</p>
+<h3 id="转出来的-pdf-文件太大-怎么压缩">转出来的 PDF 文件太大，怎么压缩？</h3>
+<p>体积大的主因是图片。Word 导出前先压缩：右键任意一张图片 →「压缩图片」→ 分辨率从默认的「高保真」改为「电子邮件（96 ppi）」，并勾选「删除图片的剪裁区域」，再重新导出，文件体积通常能缩小一半以上。</p>
+<h3 id="那个在线转换工具具体用哪个">那个在线转换工具具体用哪个？</h3>
+<p>常见的有 Smallpdf、iLovePDF 等，都能直接在浏览器里完成 Word 转 PDF，搜索工具名即可找到官网。选用时留意两点：免费额度通常限制每日转换次数或单文件大小，另外按上一节所说，敏感内容不要上传。</p>
+<h3 id="上百个文件要批量转-手动一个个点太慢怎么办">上百个文件要批量转，手动一个个点太慢怎么办？</h3>
+<p>用方法四或方法五的命令行。docx2pdf 支持 <code>docx2pdf *.docx</code> 一条命令处理整个目录；LibreOffice 同样支持通配符，也可以写一个简单的 for 循环逐个调用 <code>soffice --headless --convert-to pdf</code>。几百个文件几分钟内能全部完成。</p>
+<h3 id="pdf-a-是什么-我要不要选">PDF/A 是什么，我要不要选？</h3>
+<p>PDF/A 是专门用于长期归档的国际标准（ISO 19005），特点是字体全部内嵌、不依赖外部资源，保证几十年后打开效果不变。日常传阅的文档不需要它；但毕业论文、法律合同、需要提交存档的文件，选上更稳妥。</p>
+<p>无论你用的是 Windows、Mac 还是手机，上面 6 条路径里总有一条适合当下场景：装了 Word 的走导出，Mac 用户走系统自带，批量任务交给命令行，临时应急就用在线转换。确认导出后打开 PDF 翻一两页，检查字体、页码和图片是否正常，整个 Word 转 PDF 的流程就算完整收尾了。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#wordtopdf">wordtopdf</a><a class="tag" href="/tags.html#pdfexport">pdfexport</a><a class="tag" href="/tags.html#documentconversion">documentconversion</a><a class="tag" href="/tags.html#officetutorial">officetutorial</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>

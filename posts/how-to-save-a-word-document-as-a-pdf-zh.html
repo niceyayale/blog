@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to save a word document as a pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-save-a-word-document-as-a-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to save a word document as a pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-19</div><article><h1 id="how-to-save-a-word-document-as-a-pdf-快速就能上手的6种方法">how to save a word document as a pdf？快速就能上手的6种方法</h1>
+<p>最快的一种做法：在 Word 里按 F12 打开「另存为」，把保存类型改成 PDF，点保存即可，全程不超过 10 秒。如果你电脑上连 Word 都没有，也可以用系统自带的「打印到 PDF」功能解决。本文把 6 种常用做法都列出来，你按自己的情况挑一种照做就行。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-word-另存为-windows-mac-通用">方法 1：Word「另存为」（Windows / Mac 通用）</h3>
+<p>这是日常最顺手的做法，适合单份文档。</p>
+<ol>
+<li>打开文档，按 F12（Mac 上是文件菜单里的「另存为」），调出另存为对话框；</li>
+<li>「保存类型」下拉框选 **PDF (*.pdf)**；</li>
+<li>点对话框底部的「选项」按钮，可以做几件事：设置页范围（全部 / 当前页 / 自定义页码区间）、勾选「文档属性」是否一并写入、勾选「ISO 19005-1 兼容 (PDF/A)」生成归档级文件；</li>
+<li>回到另存为对话框，确认文件名和保存位置，点「保存」。</li>
+</ol>
+<p>关键参数说明：另存为界面里还有一档「针对……优化」，选「标准（联机发布和打印）」保留原始画质，选「最小文件大小（联机发布）」会把图片压到 96 ppi 左右，文件体积明显变小。PDF/A 选项会强制嵌入字体，适合需要长期存档或提交给政府机构的场合。</p>
+<h3 id="方法-2-word-导出-功能-控制更细">方法 2：Word「导出」功能（控制更细）</h3>
+<p>「另存为」解决 90% 的情况，剩下的 10% 是需要对输出质量做精细控制，这时用导出：</p>
+<ol>
+<li>点「文件」→「导出」→「创建 PDF/XPS 文档」→「创建 PDF/XPS」；</li>
+<li>在弹出的发布窗口里，点「选项」；</li>
+<li>「选项」对话框中可设定：页面范围、发布内容（含批注、含修订标记、含文档标记）、图像压缩档位（220 ppi 高质量 / 150 ppi 适中 / 96 ppi 低）、是否勾选「ISO 19005-1 兼容 (PDF/A)」；</li>
+<li>点「发布」，PDF 立即生成，勾选了「发布后打开文件」的话还会自动弹出来给你检查。</li>
+</ol>
+<p>「含修订标记」这个选项在需要给同事审阅留痕的场景很实用，普通打印版记得别勾。</p>
+<h3 id="方法-3-系统自带的-打印到-pdf">方法 3：系统自带的「打印到 PDF」</h3>
+<p>不依赖 Word 版本，任何能弹出打印对话框的程序都能用，Windows 10/11 和 macOS 都内置了这项功能：</p>
+<ul>
+<li><strong>Windows</strong>：按 Ctrl+P，在打印机列表里选「Microsoft Print to PDF」，点「打印」，弹出保存窗口，填文件名，选位置，保存。分辨率等参数可以在打印设置里点「打印机属性」调整，默认 300 dpi 足够日常使用。</li>
+<li><strong>Mac</strong>：按 Command+P，点对话框左下角的「PDF」下拉按钮，选「存储为 PDF」。点「PDF」按钮后选「压缩 PDF」还可以对生成的文件做二次压缩，可选档位按质量从高到低排列。</li>
+</ul>
+<p>这种方式本质上是对页面做虚拟打印，10 秒左右能出结果，缺点后面「常见踩坑」里会讲。</p>
+<h3 id="方法-4-libreoffice-命令行批量转换">方法 4：LibreOffice 命令行批量转换</h3>
+<p>手上有几十上百个 .docx 要转，挨个点另存为不现实，装一个免费的 LibreOffice，用命令行一次搞定：</p>
+<ol>
+<li>从 LibreOffice 官网下载安装包，安装完成后记住安装路径（Windows 默认在 C:\Program Files\LibreOffice\program）；</li>
+<li>打开命令提示符或 PowerShell，切换到 soffice.exe 所在目录，执行：</li>
+</ol>
+<pre><code>soffice --headless --convert-to pdf --outdir D:\pdfout D:\docs\report.docx</code></pre>
+<p>参数含义：<code>--headless</code> 表示不启动图形界面，纯后台运行；<code>--convert-to pdf</code> 指定目标格式；<code>--outdir</code> 指定输出目录。单个文件转换耗时通常在 1~3 秒。</p>
+<ol>
+<li>批量转换用 PowerShell 循环：</li>
+</ol>
+<pre><code>Get-ChildItem D:\docs\*.docx | ForEach-Object { soffice --headless --convert-to pdf --outdir D:\pdfout $_.FullName }</code></pre>
+<ol>
+<li>如果转换偶尔静默失败，多半是已有一个 LibreOffice 进程在后台运行，加一个独立配置目录参数就能绕开：<code>-env:UserInstallation=file:///C:/temp/lo_profile</code>，加在 <code>--headless</code> 之前。</li>
+</ol>
+<h3 id="方法-5-python-脚本-docx2pdf">方法 5：Python 脚本（docx2pdf）</h3>
+<p>需要把转换嵌进自动化流程（比如定时把报告目录转成 PDF 发邮件），用 docx2pdf 这个包：</p>
+<ol>
+<li>先装包：<code>pip install docx2pdf</code>；</li>
+<li>命令行直接调用：<code>docx2pdf input.docx output.pdf</code>；</li>
+<li>或在 Python 里调用：</li>
+</ol>
+<pre><code class="language-python">from docx2pdf import convert
+convert(&quot;report.docx&quot;, &quot;report.pdf&quot;)</code></pre>
+<p>局限要说清楚：docx2pdf 在 Windows 上调用的是本机 Word 的 COM 接口，在 Mac 上调用的是 Word 的脚本接口，所以它要求电脑上必须装有 Word，Linux 服务器上用不了。没有 Word 的服务器环境请回到方法 4 用 LibreOffice。单个文件耗时 1~2 秒。</p>
+<h3 id="方法-6-在线转换-最省事的一种">方法 6：在线转换——最省事的一种</h3>
+<p>完全不想装任何东西、临时就转一份，直接用 （Smallpdf）在线完成：浏览器打开 Smallpdf 的 Word 转 PDF 工具页，把 .docx 文件拖进页面或点击选择文件，等它上传并转换几秒钟，完成后点下载就能拿到 PDF。打开即用、不用装软件、手机和平板上也能操作，免费档每天有有限的转换次数，日常偶尔转一两份完全够。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 另存为</td><td>单份文档日常保存</td><td>已有 Word 则不需要</td><td>约 10 秒</td></tr>
+<tr><td>Word 导出</td><td>需要控制图像压缩、嵌入批注或 PDF/A</td><td>已有 Word 则不需要</td><td>约 30 秒</td></tr>
+<tr><td>打印到 PDF</td><td>没有 Word、或从其他程序转 PDF</td><td>不需要（系统自带）</td><td>约 20 秒</td></tr>
+<tr><td>LibreOffice 命令行</td><td>批量几十上百份、服务器环境</td><td>需要（一次性安装）</td><td>每份 1~3 秒</td></tr>
+<tr><td>Python docx2pdf</td><td>自动化脚本、定时任务</td><td>需要 Python 和 Word</td><td>每份 1~2 秒</td></tr>
+<tr><td>在线转换</td><td>不装软件、临时一次、手机平板</td><td>不需要</td><td>1~2 分钟（含上传下载）</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="字体没嵌入-别人打开全是乱码或方块">字体没嵌入，别人打开全是乱码或方块</h3>
+<p>如果文档用了非系统自带字体（比如下载的美术字体），生成的 PDF 在别人电脑上可能显示异常。解决办法：在 Word 的「文件 → 选项 → 保存」里勾选「将字体嵌入文件」，或者生成时直接勾 PDF/A 兼容选项，PDF/A 标准强制嵌入全部字体。</p>
+<h3 id="打印到-pdf-之后-超链接和目录不见了">打印到 PDF 之后，超链接和目录不见了</h3>
+<p>虚拟打印是把页面当纸&quot;打印&quot;出来，Word 里点得动的目录、文内跳转链接、书签全部会失效。需要保留可点击目录和链接的文档，请改用方法 1 或方法 2，只有这两条路会完整保留超链接。</p>
+<h3 id="命令行批量转换时文件静默失败">命令行批量转换时文件静默失败</h3>
+<p>三个高频原因：一是文件正被 Word 或 WPS 打开着，先关掉；二是后台已驻留一个 LibreOffice 进程，加 <code>-env:UserInstallation=file:///C:/temp/lo_profile</code> 参数指定独立配置目录；三是路径含空格没加引号，把整个路径用英文双引号包起来。</p>
+<h3 id="文件太大发不出去邮件">文件太大发不出去邮件</h3>
+<p>用另存为或导出生成时选「最小文件大小」档位，图片会被压缩到 96 ppi；已经生成完了不想重转，Mac 上可以用「预览」打开 PDF，通过导出时的 Quartz 滤镜二次压缩，Windows 上用方法 3 的「Microsoft Print to PDF」再&quot;打印&quot;一遍也能瘦身。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q：转出来的 PDF 还能转回 Word 吗？</strong> 可以。Word 2013 及以上版本直接用「文件 → 打开」打开 PDF，Word 会自动把它转成可编辑文档，简单版式还原度不错，复杂表格和分栏可能错位，转完要检查一遍。</p>
+<p><strong>Q：电脑上没有 Word，还能做吗？</strong> 能。方法 3 的系统打印到 PDF 完全不依赖 Word；方法 4 用 LibreOffice 也不依赖；手机上还可以走方法 6 的在线转换。</p>
+<p><strong>Q：Word 2007 能直接另存为 PDF 吗？</strong> 2007 原生不支持，需要安装微软官方的 SaveAsPDFandXPS 加载项；从 2010 开始才是原生支持，方法 1 和方法 2 都可用。</p>
+<p><strong>Q：上百个文件批量转，哪种最快？</strong> LibreOffice 命令行循环，每份 1~3 秒，100 份文件几分钟内跑完，而且不用开任何图形界面。docx2pdf 也能批量，但要求每台机器都装了 Word。</p>
+<p><strong>Q：生成的 PDF 里有别人的修订痕迹，怎么去掉？</strong> 用方法 2 导出时，「选项」里的发布内容选「仅文档」而不是「含修订标记」；如果已经生成了，只能重新导出一次，PDF 上的痕迹抹不掉。</p>
+<h2 id="收尾">收尾</h2>
+<p>六种方法覆盖了从&quot;手边一份文件快速保存&quot;到&quot;服务器上批量跑脚本&quot;的全部场景：有 Word 就用另存为，要精细控制就用导出，没有 Word 用打印到 PDF，量大上命令行或 Python，什么都不想装就用浏览器在线转。判断标准只有两条——文件数量和对输出质量的要求，对号入座即可。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#wordtopdf">wordtopdf</a><a class="tag" href="/tags.html#pdfconversion">pdfconversion</a><a class="tag" href="/tags.html#microsoftword">microsoftword</a><a class="tag" href="/tags.html#documentexport">documentexport</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
