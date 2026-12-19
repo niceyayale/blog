@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to save word as pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-save-word-as-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to save word as pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-19</div><article><h1 id="how-to-save-word-as-pdf-快速就能上手的6种方法">how to save word as pdf？快速就能上手的6种方法</h1>
+<p>最快的做法是：在 Word 里按 F12（另存为），保存类型选 PDF，回车即可，全程不到 10 秒。如果你手头没装 Word，用系统自带的打印功能或者命令行工具也能在几分钟内搞定，下面把 6 种路线全部拆开讲。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-word-自带-另存为-最直接的官方路径">方法一：Word 自带「另存为」——最直接的官方路径</h3>
+<p>这是绝大多数场景下最稳的做法，不依赖任何第三方工具：</p>
+<ol>
+<li>打开你的 .docx 文件，按 <code>F12</code>（或点「文件 → 另存为」）。</li>
+<li>在保存类型下拉框里选 **PDF (\*.pdf)**。</li>
+<li>点「选项」按钮可以控制两个关键参数：</li>
+</ol>
+<ul>
+<li>「优化」选<strong>标准（联机发布和打印）</strong>，文件质量高、体积稍大；选<strong>最小文件大小（联机发布）</strong>适合发邮件，体积可压缩 50% 以上，但图片会被降质。</li>
+<li>勾选「文档结构标记」可以保留目录和书签，转出来的 PDF 支持侧边栏导航。</li>
+</ul>
+<ol>
+<li>点保存，输出文件与原文件同目录、同名。</li>
+</ol>
+<p>如果你用的是 Word 2010 及以上版本，也可以走「文件 → 导出 → 创建 PDF/XPS 文档」，效果一样，区别是导出前多一个「发布」预览页。</p>
+<h3 id="方法二-wps-office-另存-pdf-国内用户免配置的选择">方法二：WPS Office 另存 PDF——国内用户免配置的选择</h3>
+<p>WPS 的操作逻辑和 Word 几乎一致：</p>
+<ol>
+<li>打开文档，点左上角「文件 → 输出为 PDF」。</li>
+<li>在输出窗口里设置两个常用参数：</li>
+</ol>
+<ul>
+<li>「输出目录」：默认是原文件所在文件夹，可自行改路径。</li>
+<li>「输出选项」：可选「全部文档」或指定页码范围，比如输入 <code>1-5,8</code> 表示只转第 1 到 5 页和第 8 页。</li>
+</ul>
+<ol>
+<li>点「开始输出」，底部会显示进度条，几秒内完成。</li>
+</ol>
+<p>WPS 个人版免费使用，转 PDF 本身不收费（注意别点进会员广告弹窗，直接用主菜单的输出功能即可）。</p>
+<h3 id="方法三-macos-系统打印-任何能打开文档的-mac-都能用">方法三：macOS 系统打印——任何能打开文档的 Mac 都能用</h3>
+<p>macOS 的 PDF 输出能力内置在系统打印框架里，不挑软件：</p>
+<ol>
+<li>用 Word for Mac、Pages 或预览打开文档。</li>
+<li>按 <code>Cmd + P</code> 调出打印窗口。</li>
+<li>点左下角的「PDF」按钮（不要点「打印」）。</li>
+<li>选「存储为 PDF」，弹出窗口里可以填写标题、作者、主题等元数据，还有两个实用选项：</li>
+</ol>
+<ul>
+<li>勾选「加密」可给 PDF 设置打开密码。</li>
+<li>点「页面属性」可确认纸张尺寸，避免输出 A5 尺寸的错误版本。</li>
+</ul>
+<ol>
+<li>点「存储」完成。</li>
+</ol>
+<p>这个方法的通用性很强——只要软件能打印，就能转成 PDF，包括老旧的 .doc 格式文件。</p>
+<h3 id="方法四-libreoffice-命令行-批量转换的高效方案">方法四：LibreOffice 命令行——批量转换的高效方案</h3>
+<p>如果你有几十上百个 Word 文件要转，逐个手动操作效率太低。LibreOffice 的 headless 模式可以批量处理：</p>
+<ol>
+<li>安装 LibreOffice（免费开源）。</li>
+<li>打开终端（Windows 用 cmd，macOS/Linux 用 Terminal），进入文件所在目录，执行：</li>
+</ol>
+<pre><code class="language-bash">soffice --headless --convert-to pdf --outdir ./pdf_output *.docx</code></pre>
+<p>关键参数说明：</p>
+<ul>
+<li><code>--headless</code>：不弹出图形界面，纯后台运行。</li>
+<li><code>--convert-to pdf</code>：指定输出格式为 PDF，也可以写成 <code>pdf:writer_pdf_Export</code> 并追加导出参数（如 <code>--convert-to 'pdf:writer_pdf_Export:{&quot;Quality&quot;:{&quot;type&quot;:&quot;long&quot;,&quot;value&quot;:90}}'</code> 控制图片质量）。</li>
+<li><code>--outdir ./pdf_output</code>：指定输出文件夹，不存在时需先手动创建。</li>
+<li><code>*.docx</code>：通配符批量匹配，一次转换当前目录所有 Word 文件。</li>
+</ul>
+<p>Windows 用户如果找不到 soffice 命令，需要把 LibreOffice 安装目录下的 <code>program</code> 文件夹加入系统 PATH 环境变量。</p>
+<h3 id="方法五-python-脚本-docx2pdf-适合写进自动化流程">方法五：Python 脚本 docx2pdf——适合写进自动化流程</h3>
+<p>如果你需要在脚本里定时批量转换，Python 的 docx2pdf 包最省事（Windows 上底层调用 Word，macOS 上调用 Word for Mac，所以机器上需要装有 Microsoft Word）：</p>
+<ol>
+<li>安装：<code>pip install docx2pdf</code></li>
+<li>单文件转换：</li>
+</ol>
+<pre><code class="language-python">from docx2pdf import convert
+convert(&quot;报告.docx&quot;, &quot;报告.pdf&quot;)</code></pre>
+<ol>
+<li>批量转换整个文件夹：<code>convert(&quot;D:/docs/&quot;, &quot;D:/pdf_out/&quot;)</code>，目录里所有 .docx 会被依次转换。</li>
+</ol>
+<p>它的参数很简单，就一个 convert 函数，第二个参数留空时会输出到源目录同名 .pdf。</p>
+<h3 id="方法六-浏览器在线转换-最省事的一种-打开即用-不用装软件">方法六：浏览器在线转换——最省事的一种，打开即用、不用装软件</h3>
+<p>临时转一个文件、或者用的是公用电脑/手机，装软件就不划算了：</p>
+<ol>
+<li>在浏览器里打开一个 Word 转 PDF 的在线服务网站（搜「word to pdf」就能找到多个可用站点）。</li>
+<li>点「选择文件」，上传你的 .docx，大部分站点限单文件 50 MB 以内。</li>
+<li>等几秒到一分钟，转换完成后点下载，PDF 自动保存到本地。</li>
+<li>用完记得在站点上删除已上传的文件，涉及敏感内容（合同、证件扫描件）就别用在线方式。</li>
+</ol>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 另存为</td><td>单文件、要求保真度最高</td><td>需要 Word</td><td>10 秒内</td></tr>
+<tr><td>WPS 输出 PDF</td><td>单文件、指定页码范围</td><td>需要 WPS</td><td>10 秒内</td></tr>
+<tr><td>macOS 打印存 PDF</td><td>Mac 用户、任意来源文档</td><td>系统自带</td><td>30 秒内</td></tr>
+<tr><td>LibreOffice 命令行</td><td>几十个以上文件批量转换</td><td>需要 LibreOffice</td><td>首次 3 分钟，之后每文件 1~2 秒</td></tr>
+<tr><td>Python docx2pdf</td><td>脚本自动化、定时任务</td><td>需要 Python + Word</td><td>首次 2 分钟，之后全自动</td></tr>
+<tr><td>在线转换</td><td>临时文件、公用电脑、手机</td><td>不需要</td><td>1~2 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="字体丢失-版式错乱">字体丢失、版式错乱</h3>
+<p>原文档用了别人电脑上没有的字体，转出来会变成宋体默认样式。解决办法：转之前在 Word 里按「文件 → 选项 → 保存」，勾选「将字体嵌入文件」，再另存为 PDF；或者干脆把字体全部换成系统自带字体（如微软雅黑、宋体）再转。</p>
+<h3 id="转出来的-pdf-太大-发不出去邮件">转出来的 PDF 太大，发不出去邮件</h3>
+<p>含大量高清图片的文档转出来常常超过 50 MB。两步解决：先把图片压缩（Word 里右键任意图片 → 「压缩图片」，分辨率选「电子邮件（96 ppi）」），再在另存为时把「优化」选成「最小文件大小」，体积通常能降到原来的三分之一以内。</p>
+<h3 id="批量命令报错-文件被占用">批量命令报错「文件被占用」</h3>
+<p>用 LibreOffice 命令行批量转换时，如果目标文件夹里已经有同名 PDF 且正被 PDF 阅读器打开着，转换会静默失败或部分文件漏转。先关掉所有 PDF 阅读器再跑命令，转换完成后核对输出文件数量是否等于源文件数量。</p>
+<h3 id="在线工具上传后忘记删文件">在线工具上传后忘记删文件</h3>
+<p>很多在线转换站点转换完成后文件会保留在服务器上一段时间。处理合同、简历、身份证扫描件这类敏感文档时，转完立刻在站点页面点删除，或者改用本地方法一/方法三，从源头上避免文件上传。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：没有装 Word，只有 .docx 文件，怎么办？</strong> 答：用方法二（装 WPS）、方法三（Mac 用户）、方法四（装 LibreOffice）或方法六（在线转换）都可以，其中后两种完全不需要 Office 套件。</p>
+<p><strong>问：转出来的 PDF 目录和超链接点了没反应？</strong> 答：用 Word 的「另存为」时勾选「文档结构标记」，超链接和目录书签就会保留。用打印方式转的 PDF 默认会丢失超链接，这是打印机制决定的，属于正常现象。</p>
+<p><strong>问：可以把 PDF 再转回 Word 吗？</strong> 答：可以。Word 2013 及以上版本能直接打开 PDF 文件并自动识别为可编辑文档，但复杂表格和分栏的还原度有限，转回来后需要手动校对版式。</p>
+<p><strong>问：手机上能转吗？</strong> 答：能。iOS 上用 Pages 或「文件」App 的快速操作菜单选择「创建 PDF」；安卓上装 WPS 手机版，打开文档后在「工具 → 文件」里找「输出为 PDF」，两个平台都免费。</p>
+<p><strong>问：转换后页数和原文档对不上？</strong> 答：多半是字体替换导致的排版回流。检查转换机器上是否安装了原文档用到的全部字体，缺字体时按踩坑第一条的方法嵌入字体后重转即可。</p>
+<h2 id="结尾">结尾</h2>
+<p>单文件求快就用 Word 另存为，Mac 用户记住 Cmd + P 里那个 PDF 按钮，批量活交给 LibreOffice 命令行，临时应急就用浏览器在线转。6 条路线没有高低之分，对照上面的对比表，按你手头的设备和文件数量选一条，第一次跑通之后就是肌肉记忆了。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#wordtutorial">wordtutorial</a><a class="tag" href="/tags.html#pdfconversion">pdfconversion</a><a class="tag" href="/tags.html#fileformat">fileformat</a><a class="tag" href="/tags.html#officetips">officetips</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
