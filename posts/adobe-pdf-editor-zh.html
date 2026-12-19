@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>adobe pdf editor？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/adobe-pdf-editor-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>adobe pdf editor？快速就能上手的6种方法</h1><div class="meta">2026-12-19</div><article><h1 id="adobe-pdf-editor-快速就能上手的6种方法">adobe pdf editor？快速就能上手的6种方法</h1>
+<p>改 PDF 最快的办法取决于你要干什么：只加批注和签名，用 Windows 的 Edge 浏览器或 macOS 的预览就行，30 秒搞定；要改原有文字，用 LibreOffice Draw 或 Word 打开转换；要批量合并、拆分、压缩，用命令行工具一条命令解决。下面 6 种方法按“从不用装软件到需要装东西”排列，你总能找到一种当下就能动手的。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-系统自带功能-不用装任何东西">方法一：系统自带功能（不用装任何东西）</h3>
+<p><strong>Windows（Edge 浏览器）</strong></p>
+<ol>
+<li>右键 PDF 文件，选择“打开方式”→&quot;Microsoft Edge&quot;，或者直接把文件拖进 Edge 窗口。</li>
+<li>顶部会出现 PDF 工具栏，点“添加文本”可在任意位置插入文字框；点“画图”可以手写；点“突出显示”可以高亮。</li>
+<li>按 <code>Ctrl + S</code> 保存，标注会写进文件里。</li>
+</ol>
+<p><strong>macOS（预览 app）</strong></p>
+<ol>
+<li>双击 PDF 用预览打开。</li>
+<li>点工具栏上的“标记工具箱”图标（钢笔尖形状），可以添加文本框、签名、形状、箭头。</li>
+<li>预览默认自动保存；如果要保留原件，用“文件 → 复制”再编辑副本。</li>
+</ol>
+<p>限制要知道：这两种方式只能在原文件上面“叠加”内容，改不了 PDF 里已经印上去的文字。</p>
+<h3 id="方法二-用-word-或-libreoffice-draw-真正改文字">方法二：用 Word 或 LibreOffice Draw 真正改文字</h3>
+<p><strong>Microsoft Word（2013 及以后版本）</strong></p>
+<ol>
+<li>打开 Word，执行“文件 → 打开”，选中 PDF 文件。</li>
+<li>Word 会弹窗提示“Word 现在会将您的 PDF 转换为可编辑的 Word 文档”，点确定。</li>
+<li>编辑完成后，执行“文件 → 另存为”，保存类型选 PDF。</li>
+</ol>
+<p><strong>LibreOffice Draw（完全免费开源）</strong></p>
+<ol>
+<li>安装 LibreOffice 后，右键 PDF → 打开方式 → LibreOffice Draw。</li>
+<li>PDF 里每段文字、每张图都会变成独立对象，双击文字直接改。</li>
+<li>改完执行“文件 → 导出为 → 导出为 PDF”。</li>
+</ol>
+<p>注意：PDF 里用到的字体如果本机没装，Draw 会用替代字体显示，行高和换行位置可能轻微变化，改完要通读一遍。</p>
+<h3 id="方法三-命令行工具-合并-拆分-压缩最快">方法三：命令行工具（合并、拆分、压缩最快）</h3>
+<p><strong>pdftk（合并拆分）</strong></p>
+<pre><code class="language-bash"># 合并多个 PDF
+pdftk 1.pdf 2.pdf 3.pdf cat output merged.pdf
+
+# 按页拆分成单页文件
+pdftk in.pdf burst</code></pre>
+<p><strong>qpdf（提取指定页、解除限制）</strong></p>
+<pre><code class="language-bash"># 提取第 1 到 5 页另存
+qpdf in.pdf --pages in.pdf 1-5 -- out.pdf
+
+# 已知密码的情况下解除打开口令
+qpdf --password=你的密码 --decrypt in.pdf out.pdf</code></pre>
+<p><strong>Ghostscript（压缩体积）</strong></p>
+<pre><code class="language-bash">gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -o out.pdf in.pdf</code></pre>
+<p><code>-dPDFSETTINGS</code> 三个常用值：<code>/screen</code> 压得最狠但图片明显变糊，<code>/ebook</code> 均衡，<code>/printer</code> 画质高压缩少。</p>
+<p><strong>pdftotext（把文字抽出来）</strong></p>
+<pre><code class="language-bash">pdftotext -layout in.pdf out.txt</code></pre>
+<p><code>-layout</code> 参数会尽量保留原来的排版位置，比不加参数的结果好读得多。</p>
+<h3 id="方法四-python-pymupdf-批量处理-精确改字">方法四：Python + PyMuPDF（批量处理、精确改字）</h3>
+<pre><code class="language-bash">pip install pymupdf</code></pre>
+<pre><code class="language-python">import fitz
+
+doc = fitz.open(&quot;in.pdf&quot;)
+page = doc[0]
+
+# 在坐标 (72, 72) 处插入文字，坐标原点在页面左上角，单位是点（1 点 = 1/72 英寸）
+page.insert_text((72, 72), &quot;Hello PDF&quot;, fontsize=14, fontname=&quot;helv&quot;)
+
+# 删除第 3 页（索引从 0 开始）
+doc.delete_page(2)
+
+doc.save(&quot;out.pdf&quot;)
+doc.close()</code></pre>
+<p>这个方案适合场景化需求：给 500 个 PDF 的第一页统一加水印、批量在固定坐标盖编号，写十几行循环就能跑完。缺点是每次插入文字都是“新加”一块内容，不是改写原文字对象。</p>
+<h3 id="方法五-ocr-让扫描件变成可搜索-可编辑">方法五：OCR 让扫描件变成可搜索、可编辑</h3>
+<p>扫描出来的 PDF 本质上是一张张图片，任何编辑器都“选不中”里面的文字，必须先 OCR：</p>
+<pre><code class="language-bash">pip install ocrmypdf
+ocrmypdf -l chi_sim --skip-text in.pdf out.pdf</code></pre>
+<p><code>-l chi_sim</code> 指定识别简体中文，需要本机装好 tesseract 及中文语言包；<code>--skip-text</code> 表示已有文字层的页面跳过，不重复处理。跑完后用 Ctrl+F 就能搜索文字，也可以把识别出的文本复制出来改。</p>
+<h3 id="方法六-在线工具-最省事的一种">方法六：在线工具（最省事的一种）</h3>
+<p>打开浏览器里的在线 PDF 编辑网站就能干活，全程不用装软件：</p>
+<ol>
+<li>在浏览器里打开一个在线 PDF 编辑器页面（搜索&quot;pdf editor online&quot;随处可找到）。</li>
+<li>把 PDF 拖进网页上传。</li>
+<li>用网页里的文本工具点击要改的位置，输入新内容；也可以加签名、画箭头。</li>
+<li>点下载，把改好的文件存回本地。</li>
+</ol>
+<p>整个流程通常一两分钟。这种 adobe pdf editor 式的所见即所得体验，适合临时改一份不敏感的文件，比如签个字的合同草稿、给同学改个作业封面。但要清楚代价：文件会被上传到别人的服务器，涉及合同、身份证、财务报表的文件不要走这条路；免费版一般会限制文件大小和每日处理次数，超了要排队或付费。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>系统自带（Edge / 预览）</td><td>加批注、签名、高亮</td><td>否</td><td>1 分钟以内</td></tr>
+<tr><td>Word / LibreOffice Draw</td><td>修改原有文字、小范围排版调整</td><td>Word 通常已装；Draw 需安装</td><td>3~10 分钟</td></tr>
+<tr><td>命令行（pdftk / qpdf / Ghostscript）</td><td>合并、拆分、压缩、批量提取页面</td><td>是</td><td>单文件几秒，写脚本一次性</td></tr>
+<tr><td>Python + PyMuPDF</td><td>批量加水印、编号、精确插入内容</td><td>是</td><td>首次 20 分钟，之后秒级</td></tr>
+<tr><td>OCR（ocrmypdf）</td><td>扫描件转可搜索文字</td><td>是</td><td>每份几十秒到几分钟</td></tr>
+<tr><td>在线工具</td><td>临时小改动、不想装任何东西</td><td>否</td><td>1~2 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="word-打开-pdf-后排版全乱了">Word 打开 PDF 后排版全乱了</h3>
+<p>分栏、复杂表格、艺术字在转换时最容易丢格式。转换完成后不要急着改，先逐页浏览一遍，乱掉的页面截图留档；如果全文只有一两处要改，改完立刻另存为 PDF，别在 Word 里做大范围重排。</p>
+<h3 id="pymupdf-插入中文变成方块或乱码">PyMuPDF 插入中文变成方块或乱码</h3>
+<p>内置的 <code>helv</code> 等字体不含中文字符。解决办法是加载本机字体文件，例如 <code>page.insert_font(fontname=&quot;cn&quot;, fontfile=&quot;C:/Windows/Fonts/simhei.ttf&quot;)</code>，然后 <code>insert_text</code> 里改用 <code>fontname=&quot;cn&quot;</code>。Linux 下字体文件一般位于 <code>/usr/share/fonts/</code> 目录。</p>
+<h3 id="用预览或-edge-加了字-发给别人却-没生效">用预览或 Edge 加了字，发给别人却“没生效”</h3>
+<p>你加的内容写在注释层，对方如果用只显示原始内容的阅读器打开，可能看不到；打印时部分阅读器也会跳过注释。确认方式：保存后换一个阅读器打开检查，或者干脆用能写入内容层的方法（Draw、PyMuPDF）。</p>
+<h3 id="ghostscript-压缩后文字发糊">Ghostscript 压缩后文字发糊</h3>
+<p>选了 <code>/screen</code> 这个档位，它会把图片降到很低分辨率。先跑 <code>/ebook</code> 看效果，不够再用 <code>/printer</code>；压缩完一定打开检查图片区域，别只看文件大小。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：不改原文字、只加签名和批注，哪条路最快？</strong> 答：Edge 或 macOS 预览，打开就改，<code>Ctrl + S</code> 保存，全程不用离开系统。</p>
+<p><strong>问：扫描件能用上面这些方法直接改字吗？</strong> 答：不能，扫描件没有文字层。先用方法五跑一遍 OCR，之后才能搜索和编辑文字；如果要保持原版式，往往还是要在图片上覆盖文字框。</p>
+<p><strong>问：PDF 设了打开密码，忘了密码怎么办？</strong> 答：不知道密码就没有合规的绕过办法，<code>qpdf --decrypt</code> 也需要提供正确密码。如果是自己设的密码，找密码管理器或备份文件。</p>
+<p><strong>问：编辑后文件体积暴涨是怎么回事？</strong> 答：常见原因是 Word 另存时把图片重新嵌入为高清原图，或 Draw 导出时没压缩图片。导出 PDF 时在选项里勾选“压缩图像 / JPEG 质量 70% 左右”，或者直接用 Ghostscript 的 <code>/ebook</code> 再压一遍。</p>
+<p><strong>问：6 种方法里有没有哪个完全不需要联网？</strong> 答：方法一到方法五全部离线可用；只有在线工具需要联网，并且文件要上传到服务器。</p>
+<h2 id="收尾">收尾</h2>
+<p>回到最初的问题：adobe pdf editor 当然能干这些活，但它不是唯一答案，很多时候也不是最快的路径。判断标准很简单——改标注用系统自带，改文字用 Draw 或 Word，批量活交给命令行和脚本，临时的事直接在线上完成。先用手里现成的工具试一次，多数需求五分钟内就能解决，别把时间花在装软件上。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#pdfeditor">pdfeditor</a><a class="tag" href="/tags.html#pdfediting">pdfediting</a><a class="tag" href="/tags.html#pymupdf">pymupdf</a><a class="tag" href="/tags.html#commandline">commandline</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
