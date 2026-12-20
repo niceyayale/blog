@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to save word document as pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-save-word-document-as-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to save word document as pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-20</div><article><h1 id="how-to-save-word-document-as-pdf-快速就能上手的6种方法">how to save word document as pdf？快速就能上手的6种方法</h1>
+<p>把 Word 文档保存成 PDF，最快的方式是在 Word 里按「文件 → 另存为」，把保存类型改成 PDF，点保存即可，全程不到十秒。如果你手边没有 Word，也可以用 Windows 自带的虚拟打印机或命令行工具完成，效果完全一样。下面把 6 种可独立解决问题的方法都写清楚，你可以按自己的设备和习惯挑一种照做。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-word-自带-另存为-pdf-windows-mac-通用">方法一：Word 自带「另存为 PDF」（Windows / Mac 通用）</h3>
+<p>这是最直接的方式，Word 2010 及以上版本都支持：</p>
+<ol>
+<li>打开文档，点击左上角「文件」；</li>
+<li>选择「另存为」，选好保存位置；</li>
+<li>在「保存类型」下拉框中选择「PDF (*.pdf)」；</li>
+<li>点击「选项」按钮，可以设置几个关键参数：</li>
+</ol>
+<ul>
+<li><strong>页范围</strong>：全部、当前页，或指定页码（例如 1-5）；</li>
+<li><strong>ISO 19005-1 (PDF/A)</strong>：勾选后符合归档标准，字体会嵌入文件，适合长期保存，但文件会变大；</li>
+<li><strong>根据文档结构创建书签</strong>：勾选后 PDF 左侧会出现可点击的目录，方便跳转章节；</li>
+</ul>
+<ol>
+<li>点「保存」完成。</li>
+</ol>
+<p>另外，「文件 → 导出 → 创建 PDF/XPS 文档」走的是同一套转换引擎，结果相同，入口不同而已。</p>
+<h3 id="方法二-wps-office-输出-pdf">方法二：WPS Office 输出 PDF</h3>
+<p>WPS 的操作路径也很短：</p>
+<ol>
+<li>打开文档，点击「文件」；</li>
+<li>选择「输出为 PDF」；</li>
+<li>在弹出窗口中设置输出目录、页码范围；</li>
+<li>点「开始输出」，完成后会提示打开所在文件夹。</li>
+</ol>
+<p>WPS 默认会把文字转成可选中、可复制的状态，不适合再改的扫描件另说。</p>
+<h3 id="方法三-macos-系统打印功能">方法三：macOS 系统打印功能</h3>
+<p>Mac 上不管用什么软件打开 Word 文档（Pages、Word for Mac、预览均可），都能走同一条路：</p>
+<ol>
+<li>按 <code>Command + P</code> 打开打印对话框；</li>
+<li>点击左下角的「PDF」按钮；</li>
+<li>选择「存储为 PDF」；</li>
+<li>填写文件名、选择保存位置，点「存储」。</li>
+</ol>
+<p>这个方法的好处是不依赖任何特定办公软件，只要文档能被打开，就能转。用 Pages 打开的话，也可以走「文件 → 导出为 → PDF」，图像质量选「最佳」，还能勾选「高品质」进一步减少压缩痕迹。</p>
+<h3 id="方法四-windows-虚拟打印机-microsoft-print-to-pdf">方法四：Windows 虚拟打印机 Microsoft Print to PDF</h3>
+<p>Windows 10 和 11 都内置了一个名为「Microsoft Print to PDF」的虚拟打印机，任何能打开打印对话框的程序都可以用它：</p>
+<ol>
+<li>打开 Word 文档，按 <code>Ctrl + P</code>；</li>
+<li>在打印机列表中选择「Microsoft Print to PDF」；</li>
+<li>确认页数范围（全部或自定义页码，如 1-3、7）；</li>
+<li>点「打印」，弹出保存窗口，填文件名和路径；</li>
+<li>点「保存」。</li>
+</ol>
+<p>这个方法输出的 PDF 内容固定、不可再编辑，适合作为最终交付版。</p>
+<h3 id="方法五-libreoffice-命令行批量转换">方法五：LibreOffice 命令行批量转换</h3>
+<p>如果你要一次转换几十个文件，手动点保存太慢，用命令行最快。先安装 LibreOffice（免费开源），然后：</p>
+<p><strong>单个文件转换：</strong></p>
+<pre><code>soffice --headless --convert-to pdf --outdir C:\output C:\docs\报告.docx</code></pre>
+<p>参数说明：</p>
+<ul>
+<li><code>--headless</code>：不启动图形界面，纯后台运行；</li>
+<li><code>--convert-to pdf</code>：目标格式为 PDF；</li>
+<li><code>--outdir C:\output</code>：输出目录，转换后的文件放在这个文件夹里。</li>
+</ul>
+<p><strong>批量转换整个文件夹：</strong></p>
+<p>在 Windows 命令提示符中，先 <code>cd</code> 进入存放 docx 的目录，然后执行：</p>
+<pre><code>for %f in (*.docx) do soffice --headless --convert-to pdf --outdir C:\output &quot;%f&quot;</code></pre>
+<p>Mac 或 Linux 用户把 <code>for %f</code> 换成 <code>for f in *.docx; do soffice --headless --convert-to pdf --outdir ./output &quot;$f&quot;; done</code> 即可。几十个文件通常一两分钟跑完，速度远快于逐个手动操作。</p>
+<h3 id="方法六-在线完成-最省事的一种">方法六：在线完成，最省事的一种</h3>
+<p>不想装任何软件的话，用在线转换工具最省事：浏览器打开即用，不用注册、不用安装。操作只有三步——把 docx 文件拖进网页上传、等十几秒处理、点下载拿回 PDF。适合临时在别人的电脑、或者设备上没有办公软件的场景。唯一要留意的是文件会经过第三方服务器，涉密或不便外传的文档请改用前面几种本地方法。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 另存为 PDF</td><td>日常办公、需要设置书签和页码范围</td><td>需要（已有 Word）</td><td>10 秒左右</td></tr>
+<tr><td>WPS 输出 PDF</td><td>用 WPS 办公的用户</td><td>需要（已有 WPS）</td><td>10 秒左右</td></tr>
+<tr><td>macOS 打印功能</td><td>Mac 用户，不想挑软件</td><td>不需要</td><td>15 秒左右</td></tr>
+<tr><td>Microsoft Print to PDF</td><td>Windows 任意程序输出 PDF</td><td>不需要（系统自带）</td><td>15 秒左右</td></tr>
+<tr><td>LibreOffice 命令行</td><td>批量转换大量文件</td><td>需要装 LibreOffice</td><td>批量约 1-2 分钟</td></tr>
+<tr><td>在线转换</td><td>临时应急、设备上没有软件</td><td>不需要</td><td>1 分钟以内</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="字体被替换或显示为方块">字体被替换或显示为方块</h3>
+<p>如果文档用了不常见的字体（比如某些手写体或特殊中文字体），转换后 PDF 里可能出现字体被替换甚至显示为方块的情况。解决办法有两个：一是在 Word 里「另存为」时勾选「ISO 19005-1 (PDF/A)」，强制把字体嵌入文件；二是把字体文件安装到本机后再转。用 LibreOffice 转换时尤其要注意，它对缺失字体的替换比较激进，转完先打开检查一遍。</p>
+<h3 id="分页位置变了-页码对不上">分页位置变了，页码对不上</h3>
+<p>不同软件对 Word 文档的分页计算不完全一致，特别是含大量图片、表格或手动分页符的文档。用非 Word 的工具转换后，可能出现第 3 页的内容跑到第 4 页的情况。如果你的文档页眉页脚有页码、或需要按页交付，转完务必逐页核对，必要时改回用 Word 本体转换。</p>
+<h3 id="目录和书签丢了">目录和书签丢了</h3>
+<p>转换后打开 PDF 发现左侧没有目录树、正文里的超链接也点不动，多半是导出时没勾选相关选项。在 Word 的「另存为 → 选项」里勾选「根据文档结构创建书签」；在 LibreOffice 的 PDF 导出设置里确认「导出书签」处于打开状态。长文档（如标书、论文）一定要检查这一项。</p>
+<h3 id="加密或受保护的文档转不动">加密或受保护的文档转不动</h3>
+<p>如果文档设置了「打开密码」或「限制编辑」，部分转换方式会直接失败或只输出空白页。先用密码打开文档、解除限制后再转。Word 本体的「另存为」对带密码文档支持最好，命令行和在线方式遇到加密文档时容易出问题。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：转换后的 PDF 还能改回 Word 吗？</strong></p>
+<p>可以，但不算完美还原。Word 2013 及以上版本可以直接「文件 → 打开」一个 PDF，Word 会尝试把它转回可编辑格式，版式简单的文档还原度不错，复杂表格和图文混排则会有偏差。</p>
+<p><strong>问：转出来的 PDF 文件太大（几十 MB），怎么减小？</strong></p>
+<p>多数情况是图片没压缩。在 Word 里走「文件 → 选项 → 高级」，把图像默认分辨率设为 150 ppi 后再另存为 PDF；或者另存时不要勾选 PDF/A（归档格式文件体积更大）。虚拟打印机输出的文件通常也比原始转换更小，因为它会按打印参数重新渲染。</p>
+<p><strong>问：Word 2003 这种老版本没有自带功能怎么办？</strong></p>
+<p>老版本没有「另存为 PDF」选项，用方法四的虚拟打印机（Windows 10/11 自带）或安装 LibreOffice 就能解决，两条路都不依赖 Word 版本。</p>
+<p><strong>问：手机上怎么把 Word 文档存成 PDF？</strong></p>
+<p>在手机版 WPS 里打开文档，点底部「工具」→「文件」→「输出为 PDF」，选好目录后输出，和电脑版操作逻辑一致。iOS 用户也可以用自带的「文件」App 打开 docx 后通过分享菜单里的打印选项生成 PDF。</p>
+<p><strong>问：转换后文字无法选中、无法复制，是怎么回事？</strong></p>
+<p>正常转换出来的 PDF 文字应该可以选中。如果不行，多半是走了「打印成图片」类的路径，或源文档里的文字本身是图片（扫描件）。遇到扫描件需要可复制文字的话，得借助带 OCR 功能的工具重新识别，单纯的格式转换解决不了。</p>
+<h2 id="结尾">结尾</h2>
+<p>无论你用的是 Windows 还是 Mac，装没装办公软件，上面总有一种方法能立刻解决 Word 转 PDF 的问题。日常一两份文件，用软件自带的「另存为」最顺手；面对一整批文档，命令行批量转换能省下大量重复点击的时间。转换完成后记得快速翻一遍页码、目录和字体显示，确认无误再发出去，这一步花不了两分钟，却能避免绝大多数返工。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#wordtopdf">wordtopdf</a><a class="tag" href="/tags.html#pdfconversion">pdfconversion</a><a class="tag" href="/tags.html#officetips">officetips</a><a class="tag" href="/tags.html#documentexport">documentexport</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
