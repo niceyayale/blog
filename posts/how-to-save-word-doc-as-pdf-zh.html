@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to save word doc as pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-save-word-doc-as-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to save word doc as pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-21</div><article><h1 id="how-to-save-word-doc-as-pdf-快速就能上手的6种方法">how to save word doc as pdf？快速就能上手的6种方法</h1>
+<p>要把 Word 文档保存成 PDF，最快的做法是在 Word 里按 F12 打开&quot;另存为&quot;，把保存类型改成 PDF，点保存，三步搞定，全程不到 10 秒。如果你手上没有 Word，也可以用系统自带的虚拟打印机或命令行工具完成转换。下面把 6 种方法全部展开，每种都能独立解决 how to save word doc as pdf 这个问题，按你的设备和场景挑一个照做即可。</p>
+<h2 id="6-种方法-how-to-save-word-doc-as-pdf-的完整操作">6 种方法：how to save word doc as pdf 的完整操作</h2>
+<h3 id="方法-1-word-自带-另存为-windows-mac-通用">方法 1：Word 自带&quot;另存为&quot;（Windows / Mac 通用）</h3>
+<p>这是最直接的路径，只要电脑上装了 Microsoft Word（2007 SP2 及以上版本内置此功能）：</p>
+<ol>
+<li>打开 docx 文档，按 F12（或点&quot;文件 → 另存为 → 浏览&quot;）。</li>
+<li>在&quot;保存类型&quot;下拉框中选择 **PDF (*.pdf)**。</li>
+<li>点&quot;选项&quot;按钮，根据需要勾选两个关键参数：</li>
+</ol>
+<ul>
+<li><strong>ISO 19005-1 兼容 (PDF/A)</strong>：适合归档、法律文书等长期保存场景，会完整嵌入所有字体；</li>
+<li><strong>最小文件大小（联机发布和打印）</strong>：适合发邮件、传聊天工具，文件体积明显更小。</li>
+</ul>
+<ol>
+<li>点&quot;保存&quot;，PDF 会生成在原文件夹里。</li>
+</ol>
+<h3 id="方法-2-虚拟打印机-microsoft-print-to-pdf">方法 2：虚拟打印机&quot;Microsoft Print to PDF&quot;</h3>
+<p>Windows 10/11 系统自带一个虚拟打印机，适合旧版 Word（如 2007 原始版没有内置导出）或者其他打不开正常导出菜单的情况：</p>
+<ol>
+<li>在文档里按 Ctrl+P 打开打印窗口。</li>
+<li>打印机选择 <strong>Microsoft Print to PDF</strong>。</li>
+<li>确认&quot;打印到文件&quot;复选框没有被勾选（勾了会生成 .prn 文件而不是 PDF）。</li>
+<li>点&quot;打印&quot;，弹出保存对话框，填文件名，保存。</li>
+</ol>
+<p>Mac 上的等价操作：Cmd+P 打开打印窗口，点左下角&quot;PDF&quot;下拉按钮，选&quot;存储为 PDF&quot;。</p>
+<h3 id="方法-3-libreoffice-命令行批量转换">方法 3：LibreOffice 命令行批量转换</h3>
+<p>装好 LibreOffice（免费开源）后，不用打开任何窗口，一条命令把整个文件夹转完。Windows 下在命令提示符输入：</p>
+<pre><code>&quot;C:\Program Files\LibreOffice\program\soffice.exe&quot; --headless --convert-to pdf --outdir C:\output C:\docs\*.docx</code></pre>
+<p>参数说明：<code>--headless</code> 表示不弹出界面；<code>--convert-to pdf</code> 指定输出格式，也可以写成 <code>pdf:writer_pdf_Export</code> 进一步控制导出选项；<code>--outdir</code> 后面接输出目录；末尾的 <code>C:\docs\*.docx</code> 用通配符匹配全部源文件。几十个文件通常一两分钟内跑完，适合定期批量处理。</p>
+<h3 id="方法-4-powershell-调用-word-com-组件">方法 4：PowerShell 调用 Word COM 组件</h3>
+<p>电脑装了 Word 但想要更精细的自动化控制时用这招。打开 PowerShell，逐行执行：</p>
+<pre><code class="language-powershell">$word = New-Object -ComObject Word.Application
+$word.Visible = $false
+$doc = $word.Documents.Open(&quot;C:\docs\报告.docx&quot;)
+$doc.SaveAs([ref]&quot;C:\docs\报告.pdf&quot;, [ref]17)
+$doc.Close()
+$word.Quit()</code></pre>
+<p>其中 <code>[ref]17</code> 是关键参数，17 对应 Word 枚举值 wdFormatPDF。批量转换只需在外面套一层循环：</p>
+<pre><code class="language-powershell">Get-ChildItem &quot;C:\docs\*.docx&quot; | ForEach-Object {
+  $doc = $word.Documents.Open($_.FullName)
+  $pdf = $_.FullName -replace '\.docx$', '.pdf'
+  $doc.SaveAs([ref]$pdf, [ref]17)
+  $doc.Close()
+}
+$word.Quit()</code></pre>
+<h3 id="方法-5-wps-office-另存为-pdf">方法 5：WPS Office 另存为 PDF</h3>
+<p>如果机器上用的是 WPS 而不是 Microsoft Word：打开文档，点左上角&quot;文件 → 另存为&quot;，格式下拉框里选 PDF，或在&quot;输出为 PDF&quot;入口里设置保存路径和页码范围后导出。操作逻辑和方法 1 几乎一致，免费版即可完成，不需要会员。</p>
+<h3 id="方法-6-在线转换-最省事的一种">方法 6：在线转换（最省事的一种）</h3>
+<p>不想装任何软件、或正在用别人的电脑/手机时，在线转换最省事：在浏览器里搜索&quot;word 转 pdf&quot;就能找到一批打开即用的在线转换工具。操作流程基本相同——打开网页，点上传按钮选中 docx 文件，等转换进度条走完，点下载保存 PDF。全程不需要安装任何东西，手机和平板也能用。要注意的只有一点：涉及合同、证件等敏感内容的文件别走在线渠道，改用前面 5 种本地方法。</p>
+<h2 id="方法对比表-哪种更适合你">方法对比表：哪种更适合你</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 另存为</td><td>单个文件、日常办公</td><td>已有 Word 即可</td><td>10 秒内</td></tr>
+<tr><td>Microsoft Print to PDF</td><td>旧版 Office、其他软件里的文档</td><td>不需要（系统自带）</td><td>15 秒内</td></tr>
+<tr><td>LibreOffice 命令行</td><td>整个文件夹批量转换</td><td>需装 LibreOffice</td><td>一批文件 1~2 分钟</td></tr>
+<tr><td>PowerShell + Word COM</td><td>定时自动化、集成到脚本流程</td><td>需已有 Word</td><td>首次写脚本约 5 分钟，之后秒级</td></tr>
+<tr><td>WPS 另存为</td><td>用 WPS 办公的用户</td><td>需装 WPS</td><td>10 秒内</td></tr>
+<tr><td>在线转换</td><td>临时设备、不想装软件</td><td>不需要</td><td>上传+转换约 30 秒~1 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="字体被替换-排版全乱">字体被替换，排版全乱</h3>
+<p>文档用了某个没安装在你电脑上的字体，转换时会被替换成默认字体，行距和分页跟着错位。转换前先检查字体是否已安装；对归档类文档，勾选方法 1 里的&quot;ISO 19005-1 兼容 (PDF/A)&quot;，它会强制嵌入全部字体。</p>
+<h3 id="打印出来是-prn-文件而不是-pdf">打印出来是 .prn 文件而不是 PDF</h3>
+<p>用虚拟打印机时，如果打印对话框里勾选了&quot;打印到文件&quot;，保存的是 .prn 而非 PDF。取消勾选重新打印即可。另外确认打印机选的是&quot;Microsoft Print to PDF&quot;，选成实体打印机会直接把文档送到打印机出纸。</p>
+<h3 id="powershell-批量转换后-word-进程残留">PowerShell 批量转换后 Word 进程残留</h3>
+<p>脚本中途报错退出时，后台会留下 WINWORD.EXE 进程持续占用内存。写批量脚本时给 Open 加上 <code>$word.Documents.Open($path, $false, $true)</code> 的第三个参数（以只读方式打开），并在脚本末尾用 try/finally 保证 <code>$word.Quit()</code> 一定执行。</p>
+<h3 id="目录和书签在-pdf-里失效">目录和书签在 PDF 里失效</h3>
+<p>另存为 PDF 时，&quot;选项&quot;对话框里的&quot;创建书签&quot;和&quot;文档结构标签&quot;默认可能没勾上，转出来的 PDF 没有侧边导航目录。勾选这两项后再保存，Word 里的标题样式会自动变成 PDF 书签，点击可跳转。</p>
+<h2 id="常见问题-faq">常见问题（FAQ）</h2>
+<p><strong>Q1：转出来的 PDF 文件太大，怎么压小？</strong> 另存为时选&quot;最小文件大小（联机发布和打印）&quot;。如果还是很大，通常是文档里的高清图片撑的，把图片压缩到 150dpi 左右再转换，体积通常能降到原来的几分之一。</p>
+<p><strong>Q2：PDF 还能转回 Word 编辑吗？</strong> 可以。Word 2013 及以上版本直接用&quot;文件 → 打开&quot;打开 PDF，会自动转换为可编辑文档。不过复杂排版（多栏、艺术字、表格嵌套）还原度有限，转回后建议逐页检查。</p>
+<p><strong>Q3：手机上怎么把 Word 存成 PDF？</strong> 在 Word 手机 App 里打开文档，点顶部的分享图标，选择&quot;导出为 PDF&quot;即可；WPS 手机版也有同样的&quot;输出为 PDF&quot;入口。不方便装 App 时就用方法 6 的在线转换。</p>
+<p><strong>Q4：转换后 PDF 需要加密码怎么办？</strong> Word 的文档密码不会自动带到 PDF 里。正确做法是先转出 PDF，再用 PDF 阅读器或编辑工具的加密功能给 PDF 设置打开密码。</p>
+<p><strong>Q5：几百个 Word 文件要转 PDF，逐个点太慢了？</strong> 用方法 3 的 LibreOffice 命令行或方法 4 的 PowerShell 批量脚本，一次跑完整个文件夹，这是效率最高的两条路。</p>
+<h2 id="写在最后">写在最后</h2>
+<p>how to save word doc as pdf 本质上是个几分钟就能学会的小技能：日常单文件用 Word 另存为，批量任务交给命令行脚本，临时设备走在线转换，四条路径覆盖了绝大多数场景。动手试一次，之后遇到再也不会卡壳。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#word">word</a><a class="tag" href="/tags.html#pdf">pdf</a><a class="tag" href="/tags.html#docx">docx</a><a class="tag" href="/tags.html#conversion">conversion</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
