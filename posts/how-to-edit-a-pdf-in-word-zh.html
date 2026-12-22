@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to edit a pdf in word？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-edit-a-pdf-in-word-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to edit a pdf in word？快速就能上手的6种方法</h1><div class="meta">2026-12-21</div><article><h1 id="how-to-edit-a-pdf-in-word-快速就能上手的6种方法">how to edit a pdf in word？快速就能上手的6种方法</h1>
+<p>最短的做法是：直接用 Word 打开 PDF 文件（Word 2013 及以上版本支持），Word 会自动把它转换成可编辑的文档，改完保存即可。如果 PDF 是扫描件或排版特别复杂，再从下面 6 种方法里挑一种更合适的，多数情况下 5 分钟内能搞定。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-用-word-直接打开-pdf-最快的做法">方法一：用 Word 直接打开 PDF（最快的做法）</h3>
+<p>适用条件：电脑上装有 Word 2013、2016、2019、2021 或 Microsoft 365。</p>
+<ol>
+<li>打开 Word，点击「文件」→「打开」→「浏览」。</li>
+<li>在文件选择窗口里，把文件类型从「所有 Word 文档」切换成「所有文件」，选中你的 PDF。</li>
+<li>Word 会弹出提示：「Word 现在会将你的 PDF 转换为可编辑的 Word 文档」，点「确定」。</li>
+<li>等待转换完成（几秒到十几秒），之后就可以像编辑普通 docx 一样修改文字、表格和图片。</li>
+<li>改完后「另存为」，可选存回 PDF（保存类型选 PDF）或存成 docx。</li>
+</ol>
+<p>关键限制：这个功能依赖 Word 内置的 PDF 重排引擎，纯文字和普通排版的 PDF 效果最好；扫描版 PDF 转出来只有一张张图片，文字改不了。</p>
+<h3 id="方法二-用-wps-office-转换后编辑">方法二：用 WPS Office 转换后编辑</h3>
+<ol>
+<li>安装并打开 WPS Office，用它的「PDF」组件打开文件。</li>
+<li>点击顶部菜单的「转换」→「PDF 转 Word」（部分版本在右侧工具栏）。</li>
+<li>选择输出格式为 docx，指定保存目录，点击「开始转换」。</li>
+<li>转换完成后用 WPS 文字或 Word 打开生成的 docx 文件进行编辑。</li>
+</ol>
+<p>注意：WPS 的批量转换和部分高级转换功能需要会员，单个文件的常规转换有免费额度，转换前看清提示即可。</p>
+<h3 id="方法三-用-libreoffice-draw-编辑整页内容">方法三：用 LibreOffice Draw 编辑整页内容</h3>
+<p>LibreOffice 是免费开源软件，它的 Draw 组件能直接把 PDF 当作可编辑的图形页面打开，适合只需要改几处文字、不想转换整个文档的情况。</p>
+<ol>
+<li>从 LibreOffice 官网下载并安装（Windows、macOS、Linux 都支持）。</li>
+<li>右键 PDF 文件 →「打开方式」→「LibreOffice Draw」。</li>
+<li>PDF 的每一页会变成一个可编辑画布，双击文字块即可修改文字。</li>
+<li>编辑完有两种保存方式：按 Ctrl+Shift+S 另存为 docx（文件类型选 Word 2007-365），或「文件」→「导出为 PDF」直接输出新 PDF。</li>
+</ol>
+<p>提醒：Draw 把每个元素当作独立对象处理，复杂排版的 PDF 打开后元素会比较碎，微调文字没问题，大改结构不合适。</p>
+<h3 id="方法四-命令行工具-批量处理首选思路">方法四：命令行工具（批量处理首选思路）</h3>
+<p>如果你的需求是批量提取文字或处理加密文件，命令行比点鼠标快得多。</p>
+<p><strong>提取文字（poppler-utils 的 pdftotext）：</strong></p>
+<ol>
+<li>安装：Windows 到 poppler 官方发布页下载对应版本并加入 PATH；macOS 执行 <code>brew install poppler</code>；Ubuntu/Debian 执行 <code>sudo apt install poppler-utils</code>。</li>
+<li>提取全部文字并保留排版：</li>
+</ol>
+<pre><code>pdftotext -layout input.pdf output.txt</code></pre>
+<ol>
+<li>只提取第 2 到第 5 页：</li>
+</ol>
+<pre><code>pdftotext -f 2 -l 5 -layout input.pdf output.txt</code></pre>
+<p>提取出的 txt 可以在 Word 里打开继续编辑，改完再另存。</p>
+<p><strong>处理加密 PDF（qpdf）：</strong></p>
+<p>如果 PDF 设了打开密码或权限限制，先解密：</p>
+<pre><code>qpdf --decrypt encrypted.pdf decrypted.pdf</code></pre>
+<p>执行时会提示输入密码，输入后得到无限制的 decrypted.pdf，再做后续编辑。Windows 可通过 Chocolatey（<code>choco install qpdf</code>）安装，macOS 用 <code>brew install qpdf</code>。</p>
+<h3 id="方法五-adobe-acrobat-的-编辑-pdf-功能">方法五：Adobe Acrobat 的「编辑 PDF」功能</h3>
+<p>Adobe Acrobat（Standard 或 Pro 版，免费 Reader 不含此功能）可以不转换格式、直接在 PDF 上改文字。</p>
+<ol>
+<li>用 Acrobat 打开 PDF。</li>
+<li>点右侧工具栏的「编辑 PDF」。</li>
+<li>Acrobat 会自动识别文本块，点击任意一段文字出现光标后即可修改，字体、字号可在顶部格式栏调整。</li>
+<li>改完直接按 Ctrl+S 保存，文件仍是 PDF，版式基本不变。</li>
+</ol>
+<p>这种方式转换环节为零，对排版复杂的合同、论文类文档保真度最高，代价是软件需要付费订阅。</p>
+<h3 id="方法六-用在线-pdf-编辑器-最省事的一种">方法六：用在线 PDF 编辑器（最省事的一种）</h3>
+<p>不想装任何软件，用在线编辑器在浏览器里就能完成，全程三步：</p>
+<ol>
+<li>打开一个在线 PDF 编辑网站（搜索 &quot;edit pdf online&quot; 能找到多个免费服务）。</li>
+<li>把 PDF 拖进网页上传，等解析完成后直接在页面上点击文字修改，或添加文本框、签名、图片。</li>
+<li>点「下载」保存编辑后的文件到本地。</li>
+</ol>
+<p>优点是零安装、跨平台、打开即用，临时改一两份文件很合适。涉及合同、身份证件、财务数据这类敏感内容的文件不要走在线渠道，上传到第三方服务器有隐私风险，这种情况请用方法一或方法五在本地处理。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 直接打开</td><td>普通文字版 PDF，已有 Word 2013+</td><td>需（多数电脑已有）</td><td>1~2 分钟</td></tr>
+<tr><td>WPS 转 Word</td><td>习惯用 WPS，单文件转换</td><td>需</td><td>2~3 分钟</td></tr>
+<tr><td>LibreOffice Draw</td><td>免费软件，只改少量文字</td><td>需</td><td>3~5 分钟</td></tr>
+<tr><td>命令行工具</td><td>批量提取文字、加密文件</td><td>需</td><td>单文件 1 分钟，批量更快</td></tr>
+<tr><td>Adobe Acrobat</td><td>排版复杂、要求保真度高</td><td>需</td><td>2~5 分钟</td></tr>
+<tr><td>在线编辑器</td><td>临时改一处、跨设备、不想安装</td><td>不需要</td><td>1~3 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="扫描版-pdf-转出来全是图片">扫描版 PDF 转出来全是图片</h3>
+<p>扫描件在 Word 里打开后，每一页都是一张图片，一个字都改不了。这不是操作失误，是文件本身没有文字层。解决办法只有 OCR：用 Word 的「图片转文字」替代方案（如 WPS 的 OCR 功能）识别后再编辑，或者干脆手打需要的部分。</p>
+<h3 id="转换后字体变了-排版乱了">转换后字体变了、排版乱了</h3>
+<p>在 Word 中编辑 PDF 时，如果原文件用了你电脑上没有安装的字体，Word 会用宋体或等线替换，行高、页码、分页位置都可能跟着变。先看转换结果再动手改，重要文档建议改完后逐页和原文件核对，缺失的字体先装上再转换效果会好很多。</p>
+<h3 id="加密-pdf-直接打开报错">加密 PDF 直接打开报错</h3>
+<p>带打开密码的 PDF，Word 会提示输入密码，输入正确密码就能继续转换；但如果只有「权限密码」（限制编辑、打印的那种）而你不知道密码，Word 打开后是只读状态，需要先用方法四里的 qpdf 解密，再走正常转换流程。</p>
+<h3 id="转换后页数和原文档对不上">转换后页数和原文档对不上</h3>
+<p>这是正常现象。PDF 是固定版式，Word 是流式排版，同样的内容在两边分页位置不同，页数自然可能变多或变少。如果页数精确度很重要（比如页码引用的合同），改完后手动检查每页内容，必要时插入分页符校正。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q：Word 2010 能打开编辑 PDF 吗？</strong></p>
+<p>不能。Word 的 PDF 转换功能从 2013 版开始才有，Word 2010 打开 PDF 只会提示安装转换器或直接失败。用 2010 的话请走方法二、三或六。</p>
+<p><strong>Q：改完之后怎么存回 PDF？</strong></p>
+<p>编辑完成后「文件」→「另存为」，保存类型选「PDF」，点保存即可。想控制图片压缩质量和是否带书签，在保存对话框点「选项」设置。</p>
+<p><strong>Q：图片里的文字能改吗？</strong></p>
+<p>不能直接改。无论是扫描页面还是嵌入的照片，Word 转换后都只是图片对象，文字识别需要额外的 OCR 工具，识别准确率取决于扫描清晰度，识别后仍要人工校对。</p>
+<p><strong>Q：哪些方法完全免费？</strong></p>
+<p>Word/WPS 看你手上有没有现成授权；LibreOffice、poppler、qpdf 都是开源免费的；在线编辑器多数提供免费基础功能；Adobe Acrobat 需要订阅。按自己已有的工具选就行。</p>
+<p><strong>Q：转换后中文出现乱码怎么办？</strong></p>
+<p>通常是文件里嵌入了非标准编码的字体。先确认系统字体正常，再用 Acrobat 或 WPS 重新转换一次；仍然乱码说明文件本身编码有问题，只能借助 OCR 重新识别，或者找原始文档重新导出一份 PDF。</p>
+<h2 id="结尾">结尾</h2>
+<p>在 Word 中编辑 PDF 本质上是在「固定版式」和「可编辑文档」之间做一次转换，只要想清楚自己要改多少内容、对排版保真度的要求有多高，选哪种方法其实不难：偶尔改几个字，Word 直接打开或在线工具就够了；文件加密或需要批量处理，命令行更省力；对版式要求苛刻的场景，再考虑 Acrobat 这类专业软件。掌握其中任意一种，PDF 就不再是只能看不能改的「死文件」了。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#pdfediting">pdfediting</a><a class="tag" href="/tags.html#wordtips">wordtips</a><a class="tag" href="/tags.html#pdfconversion">pdfconversion</a><a class="tag" href="/tags.html#documenttools">documenttools</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>

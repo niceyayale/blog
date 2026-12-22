@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to save a word doc as a pdf？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-save-a-word-doc-as-a-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to save a word doc as a pdf？快速就能上手的6种方法</h1><div class="meta">2026-12-22</div><article><h1 id="how-to-save-a-word-doc-as-a-pdf-快速就能上手的6种方法">how to save a word doc as a pdf？快速就能上手的6种方法</h1>
+<p>把 Word 文档保存为 PDF，最快的路径是：在 Word 里按 F12（或点“文件→另存为”），把保存类型从“Word 文档”改为&quot;PDF&quot;，点保存即可，全程不超过 10 秒。如果你不在 Windows 上、或者要批量处理几十个文件，下面这 6 种方法覆盖了几乎所有场景，任选一种都能独立完成 word 转 pdf。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-word-自带-另存为-最直接的官方做法">方法一：Word 自带“另存为”（最直接的官方做法）</h3>
+<p>适用于 Word 2010 及以后的所有版本，Windows 和 Mac 通用。</p>
+<ol>
+<li>打开文档，按 <code>F12</code> 打开“另存为”对话框（或点“文件→另存为→浏览”）。</li>
+<li>在“保存类型”下拉框中选择 **PDF (\*.pdf)**。</li>
+<li>点“选项”按钮，这里有两个常用参数：</li>
+</ol>
+<ul>
+<li>“页范围”：可以只导出当前页或指定页码，比如填 <code>1-3</code> 只导出前三页。</li>
+<li>“ISO 19005-1 兼容 (PDF/A)”：勾选后字体会被完整嵌入，适合需要长期归档或打印的文件。</li>
+</ul>
+<ol>
+<li>点“保存”完成。</li>
+</ol>
+<p>也可以走“文件→导出→创建 PDF/XPS 文档”，效果相同，还能勾选“根据文档标题创建书签”，让 PDF 侧边栏保留目录导航。</p>
+<h3 id="方法二-macos-系统级-打印-存储为-pdf">方法二：macOS 系统级“打印→存储为 PDF”</h3>
+<p>如果你用的是 Mac，任何能打开 docx 的程序（Pages、预览、文本编辑）都能借系统打印能力导出 PDF：</p>
+<ol>
+<li>用 Pages 打开 docx 文件（Word for Mac 则直接用 Word 打开）。</li>
+<li>按 <code>Command + P</code> 调出打印对话框。</li>
+<li>点击左下角“PDF”按钮，选择“存储为 PDF”。</li>
+<li>在弹出的窗口中填写文件名，可点“显示详细信息”设置纸张大小和方向，然后点“存储”。</li>
+</ol>
+<p>这个方法的好处是不依赖特定软件版本，即使机器上只装了 Pages 也能完成。</p>
+<h3 id="方法三-windows-虚拟打印机-microsoft-print-to-pdf">方法三：Windows 虚拟打印机 Microsoft Print to PDF</h3>
+<p>Windows 10/11 系统自带一台虚拟打印机，适合旧版 Word（2007 及更早）或者用只读查看器打开文档的场景：</p>
+<ol>
+<li>打开文档，按 <code>Ctrl + P</code> 进入打印界面。</li>
+<li>在打印机列表中选择 <strong>Microsoft Print to PDF</strong>。</li>
+<li>点“打印”，系统会弹出保存对话框，选好位置、填好文件名即可。</li>
+<li>关键参数在“打印机属性→纸张/质量”里，把分辨率设为高（如 600 dpi）可以减少图片压缩损失。</li>
+</ol>
+<p>注意：虚拟打印机走的是“打印”逻辑，文档里的目录书签和部分超链接可能不会保留。</p>
+<h3 id="方法四-libreoffice-命令行批量转换">方法四：LibreOffice 命令行批量转换</h3>
+<p>面对一个文件夹里几十个 docx，逐个另存为太慢。装好 LibreOffice 后，一条命令搞定批量转换：</p>
+<pre><code class="language-bash">soffice --headless --convert-to pdf --outdir D:\pdf输出 D:\docs\*.docx</code></pre>
+<p>参数说明：</p>
+<ul>
+<li><code>--headless</code>：不启动图形界面，纯后台运行。</li>
+<li><code>--convert-to pdf</code>：目标格式。写成 <code>pdf:writer_pdf_Export</code> 可以追加导出选项（如加密、画质）。</li>
+<li><code>--outdir</code>：输出目录，必须提前创建，不存在时命令会失败。</li>
+<li>源文件支持通配符，上面的例子会转换 docs 目录下所有 docx。</li>
+</ul>
+<p>Windows 用户如果提示找不到 soffice，用完整路径 <code>C:\Program Files\LibreOffice\program\soffice.exe</code> 替代即可。</p>
+<h3 id="方法五-python-脚本-docx2pdf">方法五：Python 脚本 docx2pdf</h3>
+<p>如果你习惯写脚本，这个方案转换质量与 Word 本身完全一致（Windows 和 Mac 上它会调用本机已安装的 Word 引擎）：</p>
+<pre><code class="language-bash">pip install docx2pdf</code></pre>
+<pre><code class="language-python">from docx2pdf import convert
+
+convert(&quot;report.docx&quot;)              # 单文件
+convert(&quot;D:\\docs&quot;, &quot;D:\\pdf输出&quot;)   # 整个目录批量</code></pre>
+<p>前提是机器上必须装了 Microsoft Word，它只是自动化了 Word 的导出流程，而不是独立实现解析。</p>
+<h3 id="方法六-用在线转换工具-最省事的一种">方法六：用在线转换工具（最省事的一种）</h3>
+<p>临时用别人的电脑、或者手机上收到一个 docx 急着变 PDF 时，在线转换最方便：浏览器里搜“docx 转 pdf”就能找到一批免费在线转换服务，打开网页、把文件拖进去、点转换、下载结果，三步完成，不装任何软件。注意两点：文件较大时上传耗时明显，且涉及敏感内容的文档不建议走在线渠道，改用方法一或方法四更稳妥。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 另存为/导出</td><td>日常单文件，保留书签和字体</td><td>需装有 Word</td><td>约 10 秒</td></tr>
+<tr><td>macOS 打印存储</td><td>Mac 用户，任意可打开 docx 的软件</td><td>系统自带</td><td>约 20 秒</td></tr>
+<tr><td>Microsoft Print to PDF</td><td>旧版 Word、只读查看器</td><td>系统自带（Win10/11）</td><td>约 20 秒</td></tr>
+<tr><td>LibreOffice 命令行</td><td>批量几十上百个文件</td><td>需装 LibreOffice</td><td>批量约 1~2 分钟</td></tr>
+<tr><td>docx2pdf 脚本</td><td>写自动化流程、定时任务</td><td>需 Python + Word</td><td>配好后每次秒级</td></tr>
+<tr><td>在线转换</td><td>临时设备、手机、不想装软件</td><td>不需要</td><td>取决于上传网速</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="字体被替换-版式全乱">字体被替换，版式全乱</h3>
+<p>转换后宋体变黑体、行距突变，多半是目标设备缺字体。解决办法：在 Word 另存为的“选项”里勾选 PDF/A 兼容，或先在文档里执行“文件→选项→保存→将字体嵌入文件”。用 LibreOffice 转换时同理，确保系统里安装了文档用到的字体。</p>
+<h3 id="图片被压缩-清晰度下降">图片被压缩，清晰度下降</h3>
+<p>Word 默认在保存时把图片压缩到 220 ppi。如果 PDF 里的截图、印章变糊了，先去“文件→选项→高级→图像大小和质量”，勾选“不压缩文件中的图像”，再重新导出。</p>
+<h3 id="目录书签和超链接丢失">目录书签和超链接丢失</h3>
+<p>用虚拟打印机（方法三）转出来的 PDF 通常没有侧边栏书签。要保留导航结构，优先用方法一并勾选“根据文档标题创建书签”，且文档标题必须用 Word 的“标题1/标题2”样式设置，手动加粗大字号的伪标题不会被识别。</p>
+<h3 id="命令行批量时部分文件转换失败">命令行批量时部分文件转换失败</h3>
+<p>soffice 是单实例程序，如果桌面上还开着 LibreOffice 窗口，<code>--headless</code> 命令会静默失败；同时，文档处于受保护视图或正被 Word 占用时也会报错。处理办法：关闭所有 LibreOffice 实例再执行命令，并确认 docx 没有被其他程序锁定。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q：PDF 还能转回 Word 编辑吗？</strong> 可以。Word 2013 及以后版本直接“文件→打开”选中 PDF，会自动转为可编辑文档，但复杂表格和图文混排的还原度有限，转换前最好留一份原始 PDF 做对照。</p>
+<p><strong>Q：为什么转出来的 PDF 页数和 Word 里显示的不一样？</strong> 打印与屏幕显示使用不同的分页引擎，尤其自定义纸张或页边距较小时容易出现偏差。用 Word 自带导出（方法一）分页一致性最好，因为它与你在屏幕上看到的分页是同一套引擎。</p>
+<p><strong>Q：收到的是扫描件图片型文档，怎么转 PDF？</strong> 图片型内容用任何工具都能正常转，转出来的 PDF 里的文字无法被搜索和复制。如果需要可搜索，得先用 OCR 工具识别文字，再导出。</p>
+<p><strong>Q：如何给转出来的 PDF 加密码？</strong> Word 另存为 PDF 后无法直接加密。可以先用方法一勾选 PDF/A 导出，再用 PDF 阅读器的保护功能加密；或者用 LibreOffice 命令行的导出选项参数设置打开密码。</p>
+<p><strong>Q：几十个文件逐个点太慢，最省力的组合是什么？</strong> 装一次 LibreOffice，之后每次一条命令行批量跑完，这是无需写代码就能实现全自动的方案；有编程基础则用方法五嵌入到自己的脚本里。</p>
+<p>无论你是偶尔转一份简历，还是要批量处理一整个项目目录的文档，上面 6 种方法都能独立完成 word 转 pdf：单文件用 Word 自带导出最省心，批量场景交给命令行，临时设备上浏览器在线转换也能应急。选对工具，这件事本身不该超过一分钟。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#wordtopdf">wordtopdf</a><a class="tag" href="/tags.html#pdfexport">pdfexport</a><a class="tag" href="/tags.html#documentconversion">documentconversion</a><a class="tag" href="/tags.html#officetips">officetips</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
