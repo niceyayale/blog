@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>email header analyzer？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/email-header-analyzer-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>email header analyzer？快速就能上手的6种方法</h1><div class="meta">2026-12-23</div><article><h1 id="email-header-analyzer-快速就能上手的6种方法">email header analyzer？快速就能上手的6种方法</h1>
+<p>结论先说：最短路径是打开邮箱自带的“原始邮件”功能——Gmail 里点三次鼠标就能看到带 SPF/DKIM 判定结果的完整头；想省事就把邮件头粘到 email header analyzer 类的在线网页里，几秒出图。全程不需要安装任何软件。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-outlook-windows-桌面版-查看-internet-邮件头">方法一：Outlook（Windows 桌面版）查看 Internet 邮件头</h3>
+<ol>
+<li>在邮件列表中双击邮件，让它在一个独立窗口中打开（这一步不能省，阅读窗格里没有头信息入口）。</li>
+<li>点击左上角“文件”→“属性”。</li>
+<li>在弹出的属性窗口底部找到“Internet 邮件头”文本框，里面的内容就是完整邮件头。</li>
+<li>全选复制（Ctrl+A、Ctrl+C），粘到记事本里逐行分析。</li>
+</ol>
+<p>如果你用的是新版 Outlook 365 界面：打开独立窗口后，点右上角&quot;…&quot;（更多操作）→“查看”→“查看邮件详细信息”，效果相同。</p>
+<h3 id="方法二-gmail-网页版-显示原始邮件">方法二：Gmail 网页版“显示原始邮件”</h3>
+<ol>
+<li>打开目标邮件，点右上角回复按钮旁的三个点。</li>
+<li>选择“显示原始邮件”（Show original）。</li>
+<li>页面顶部会直接给出 SPF、DKIM、DMARC 三项的 PASS/FAIL/NEUTRAL 状态表，这已经替你做了半套分析。</li>
+<li>点&quot;Copy to clipboard&quot;复制完整头文本，或点&quot;Download original&quot;下载 .eml 原始文件留档。</li>
+</ol>
+<p>Gmail 网页版是最接近“零工具”的方案，因为判定结果它直接算好了。</p>
+<h3 id="方法三-命令行-grep-提取关键字段">方法三：命令行 grep 提取关键字段</h3>
+<p>把邮件另存为 mail.eml（纯文本格式），然后：</p>
+<pre><code class="language-bash"># 提取核心字段
+grep -Ei &quot;^(From|To|Subject|Date|Received|Return-Path|DKIM|SPF):&quot; mail.eml
+
+# 统计经过几跳（Received 头的数量）
+grep -c &quot;^Received:&quot; mail.eml
+
+# 按顺序查看每一跳的接收时间
+grep &quot;^Received:&quot; mail.eml</code></pre>
+<p>关键点：Received 头要<strong>从下往上</strong>读，最下面一行是邮件最早进入的服务器，最上面一行是你的收件服务器。相邻两行的 <code>;</code> 后面时间差就是这一跳的传输耗时，可以手动估算延迟出在哪一段。</p>
+<h3 id="方法四-apple-mail-macos">方法四：Apple Mail（macOS）</h3>
+<ol>
+<li>在邮件列表选中目标邮件。</li>
+<li>菜单栏点“显示”→“邮件”→“所有邮件头”，正文上方会展开完整头区域。</li>
+<li>如果要看未经渲染的原始文本，选“显示”→“邮件”→“原始内容”，会弹出一个只读的源码窗口。</li>
+</ol>
+<p>看完记得把视图切回去，否则所有邮件都会顶着一大段头信息显示。</p>
+<h3 id="方法五-thunderbird-查看信息源">方法五：Thunderbird 查看信息源</h3>
+<ol>
+<li>选中邮件后按 Ctrl+U（Mac 上是 Cmd+U），或走菜单“查看”→“信息源”。</li>
+<li>弹出的窗口就是完整原始文本，包含头和正文编码，头部分在最上方。</li>
+<li>如果平时只显示简化头，先到“查看”→“邮件头”→“全部”切换，邮件列表里就会展示完整头。</li>
+</ol>
+<h3 id="方法六-网页在线分析-最省事的一种">方法六：网页在线分析（最省事的一种）</h3>
+<ol>
+<li>用方法一或方法二把完整邮件头复制下来。</li>
+<li>浏览器打开一个在线的 email header analyzer 页面（搜 &quot;email header analyzer&quot; 就有一批免费工具，Google 和微软各自也给管理员提供了这类网页）。</li>
+<li>把头文本粘进输入框，点 Analyze。</li>
+<li>页面会自动输出：每一跳的时间线和延迟条形图、SPF/DKIM/DMARC 判定、发件服务器 IP 及归属地、垃圾邮件相关检查结果。</li>
+</ol>
+<p>它省事在两点：打开即用、不用装软件；而且“算每跳延迟”这种手工最容易算错的活，网页直接给你画出来。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Outlook 属性窗口</td><td>公司电脑、Windows 环境</td><td>否（已有 Outlook）</td><td>1 分钟</td></tr>
+<tr><td>Gmail 显示原始邮件</td><td>个人 Gmail、网页场景</td><td>否</td><td>30 秒</td></tr>
+<tr><td>grep 命令行</td><td>批量处理 .eml、服务器环境</td><td>否</td><td>2~5 分钟</td></tr>
+<tr><td>Apple Mail</td><td>macOS 日常排查</td><td>否</td><td>1 分钟</td></tr>
+<tr><td>Thunderbird 信息源</td><td>已用 Thunderbird 收信的用户</td><td>否（已有客户端）</td><td>1 分钟</td></tr>
+<tr><td>在线分析网页</td><td>想要自动图表、不想记头字段</td><td>否</td><td>1 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="复制到的是-摘要头-而不是完整头">复制到的是“摘要头”而不是完整头</h3>
+<p>Outlook 阅读窗格和部分客户端默认只显示 From、To、Subject 几行，拿这个去分析什么都看不出来。一定要用“Internet 邮件头”或“原始邮件”入口，确认复制内容里有 Received、Authentication-Results 这些行才算拿对了。</p>
+<h3 id="received-头的阅读顺序搞反">Received 头的阅读顺序搞反</h3>
+<p>新手常从上往下读，结果把发件方向判断反了。规则是：最下面的 Received 最早、最上面的最新。另外注意，最顶部的 Received 是你的收件服务器加的，最可信；伪造邮件常在中部插入假 Received，跳数和 IP 对不上时要重点核对。</p>
+<h3 id="只看-spf-就下结论">只看 SPF 就下结论</h3>
+<p>SPF PASS 只说明发件 IP 被该域授权，不代表邮件可信。完整判断要看三项：DKIM 签名是否通过、DMARC 是否通过、以及 From 地址与 Return-Path/DKIM 签名域是否一致（对齐）。三项里只满足一项的邮件仍需警惕。</p>
+<h3 id="复制时弄丢了续行">复制时弄丢了续行</h3>
+<p>邮件头里较长的字段会折行，续行以空格或 Tab 开头，这是标准格式。手动“整理格式”时如果把这些缩进行合并或删除，解析工具会直接报错或漏字段。正确做法是原样复制原始文本，不要经过 Word 或 PDF 中转。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>邮件头可以被伪造吗？</strong> 可以。攻击者能伪造 From、部分 Received 和显示名。但你的收件服务商在最后一跳加上的 Received 和 Authentication-Results 是它自己写入的，可信度高。判断真伪优先信这两类字段。</p>
+<p><strong>手机上能看邮件头吗？</strong> Gmail App 可以：打开邮件→右上角三点→“显示原始邮件”。iOS 自带邮件和 Outlook 手机版入口有限，建议转发到电脑端或用网页版操作。</p>
+<p><strong>有没有能自动画出每跳延迟图的工具？</strong> 有。把邮件头粘进 Google Admin Toolbox 的 Messageheader，它会生成完整的时间线图表，标出每一跳的服务器、耗时和总延迟，排查“邮件为什么迟到了”这类问题时非常好用。</p>
+<p><strong>DKIM 显示 PASS，DMARC 却是 FAIL，是怎么回事？</strong> 这通常是“对齐”问题：DKIM 签名的域和 From 显示的发件域不是同一个域。DMARC 要求至少一项（SPF 或 DKIM）与 From 域对齐，不对齐就判失败。营销代发平台很容易踩到这个坑。</p>
+<p><strong>.msg 文件能直接分析吗？</strong> 不能直接当文本读。.msg 是 Outlook 的二进制格式，先在 Outlook 里“另存为”成 .eml 或直接复制 Internet 邮件头；.eml 本身就是纯文本，用任何一种方法都能处理。</p>
+<h2 id="收尾">收尾</h2>
+<p>排查一封可疑邮件，本质上就是读懂头里的三条线：谁发的（From/Return-Path）、怎么验证的（SPF/DKIM/DMARC）、走了哪些服务器（Received）。上面六种方法覆盖了从零安装到批量处理的场景，挑一个顺手的方法，把一封真实邮件从头到尾读一遍，之后遇到垃圾邮件、钓鱼邮件就能自己下判断了。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#emailheaders">emailheaders</a><a class="tag" href="/tags.html#spamanalysis">spamanalysis</a><a class="tag" href="/tags.html#dkim">dkim</a><a class="tag" href="/tags.html#outlook">outlook</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
