@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>how to edit pdf on word？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/how-to-edit-pdf-on-word-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>how to edit pdf on word？快速就能上手的6种方法</h1><div class="meta">2026-12-26</div><article><h1 id="how-to-edit-pdf-on-word-快速就能上手的6种方法">how to edit pdf on word？快速就能上手的6种方法</h1>
+<p>最短路径是：用 Word 2013 及以上版本直接打开 PDF，Word 会自动把它转成可编辑的文档，改完再另存即可，全程不用装任何额外软件。如果你的 Word 版本较老、PDF 是扫描件或排版很复杂，下面 6 种方法里总有一种能覆盖你的情况。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-用-word-直接打开-pdf-版本-2013-及以上">方法 1：用 Word 直接打开 PDF（版本 2013 及以上）</h3>
+<p>这是成本最低的路线，Word 从 2013 版开始内置了 PDF Reflow 转换引擎。</p>
+<p>操作步骤：</p>
+<ol>
+<li>打开 Word，点击「文件」→「打开」→「浏览」。</li>
+<li>在文件选择对话框里，把文件类型从「所有 Word 文档」切换到「所有文件」，选中你的 PDF。</li>
+<li>Word 会弹窗提示「Word 现在会将你的 PDF 转换为可编辑的 Word 文档」，点「确定」，等待几秒到几十秒（取决于页数）。</li>
+<li>转换完成后文档会以只读兼容模式打开，点击顶部「启用编辑」即可修改文字、表格和图片。</li>
+<li>改完后「文件」→「另存为」，可以存成 .docx，也可以直接存回 PDF。</li>
+</ol>
+<p>关键细节：这种方式会生成一份新文档，原始 PDF 文件不会被改动。文字型 PDF 转换效果通常不错，但多栏排版、复杂艺术字可能出现位置偏移，转换后要快速通读一遍。</p>
+<h3 id="方法-2-用-google-docs-编辑">方法 2：用 Google Docs 编辑</h3>
+<p>适合电脑上没装合适软件、手边有浏览器的情况。</p>
+<ol>
+<li>打开 Google Drive 网页版，登录账号。</li>
+<li>把 PDF 拖入 Drive（或点「新建」→「上传文件」）。</li>
+<li>右键该 PDF →「打开方式」→「Google 文档」。</li>
+<li>等待转换完成，文字会进入可编辑的文档界面，直接修改。</li>
+<li>改完点「文件」→「下载」→「Microsoft Word (.docx)」，如果需要交付 PDF，也可以下载为 PDF 文档。</li>
+</ol>
+<p>关键细节：上传图片型 PDF 时，Google 会自动做 OCR 识别文字，扫描件也有救，但识别准确率取决于扫描质量，中文识别后务必校对。整个过程需要联网。</p>
+<h3 id="方法-3-用-libreoffice-处理">方法 3：用 LibreOffice 处理</h3>
+<p>免费开源的 LibreOffice 自带 PDF 导入功能，装一次就能长期用。</p>
+<ol>
+<li>从 LibreOffice 官网下载安装包，安装时保持默认组件（确保勾选 Draw）。</li>
+<li>打开 LibreOffice Draw，用「文件」→「打开」载入 PDF，Draw 会把页面内容拆成一个个可编辑的文本框和图形对象。</li>
+<li>双击文本框修改文字，改完后「文件」→「导出为」→「导出为 PDF」。</li>
+</ol>
+<p>如果你习惯命令行，可以用它把 PDF 批量转成 docx 再进 Word 编辑：</p>
+<pre><code>soffice --headless --infilter=&quot;writer_pdf_import&quot; --convert-to docx &quot;D:\docs\报告.pdf&quot; --outdir &quot;D:\docs\out&quot;</code></pre>
+<p>其中 <code>--infilter=&quot;writer_pdf_import&quot;</code> 指定用 PDF 导入过滤器，<code>--outdir</code> 指定输出目录。批量转换时直接跟上多个文件名即可。</p>
+<h3 id="方法-4-用命令行工具做页面级编辑">方法 4：用命令行工具做页面级编辑</h3>
+<p>如果你的「编辑」是删页、调页序、旋转页面、抽取文字，命令行比打开 Word 更快。</p>
+<p>安装 Poppler 和 qpdf 之后（Windows 可用 winget 或 scoop 安装，macOS 用 Homebrew）：</p>
+<ul>
+<li>抽取文字：<code>pdftotext -layout input.pdf output.txt</code>，<code>-layout</code> 参数保留原始版面结构；加 <code>-f 3 -l 8</code> 表示只处理第 3 到第 8 页。</li>
+<li>删除或重排页面：<code>qpdf --empty --pages input.pdf 4-10 -- output.pdf</code>，这条命令提取原文件第 4 到 10 页生成新文件。</li>
+<li>旋转页面：<code>qpdf --rotate=90:1-z input.pdf output.pdf</code>，把全部页面顺时针旋转 90 度。</li>
+<li>也可以用 pdftk：<code>pdftk input.pdf cat 1-3 5 output out.pdf</code>，表示保留第 1-3 页和第 5 页（跳过第 4 页）。</li>
+</ul>
+<p>改完页面结构后，如果还要改正文内容，再把文件交给方法 1 处理，两边配合效率很高。</p>
+<h3 id="方法-5-用-wps-office-转换后编辑">方法 5：用 WPS Office 转换后编辑</h3>
+<p>国内用户很多机器上已经装了 WPS，它能直接吃下 PDF。</p>
+<ol>
+<li>打开 WPS Office，把 PDF 文件拖进窗口。</li>
+<li>顶部标签页会识别出 PDF 格式，找到「转换」或「工具」区的「PDF 转 Word」按钮。</li>
+<li>在弹出的面板里选择页码范围（默认全部页面）和输出格式 docx，点「开始转换」。</li>
+<li>转换完成后会自动打开生成的 Word 文档，直接编辑即可。</li>
+</ol>
+<p>关键细节：部分转换功能有页数或次数限制，转换前先看一眼面板上的提示，避免转了一半才发现需要付费。转换速度和识别质量对普通文字型 PDF 来说完全够用。</p>
+<h3 id="方法-6-在线完成-最省事的一种">方法 6：在线完成（最省事的一种）</h3>
+<p>不装任何软件，打开浏览器就能做。找一个浏览器端的 PDF 编辑与转换网站，流程通常是三步：把 PDF 拖进网页上的上传区 → 等服务器转换成 Word → 点下载按钮拿到 docx 文件。整个过程一两分钟，临时改一两页内容时体验最顺滑。</p>
+<p>唯一的注意点是隐私：合同、身份证扫描件、财务报表这类敏感文件，建议改用方法 1 或方法 3 在本地处理，避免文档上传到第三方服务器。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word 直接打开</td><td>文字型 PDF、日常小改动</td><td>否（需 Word 2013+）</td><td>1-3 分钟</td></tr>
+<tr><td>Google Docs</td><td>无合适软件、扫描件 OCR</td><td>否（需联网和账号）</td><td>2-5 分钟</td></tr>
+<tr><td>LibreOffice</td><td>长期免费使用、批量转换</td><td>是</td><td>首次安装 10 分钟，之后 1-2 分钟</td></tr>
+<tr><td>命令行工具</td><td>删页、调页序、批量处理</td><td>是</td><td>单条命令几秒钟</td></tr>
+<tr><td>WPS Office</td><td>已装 WPS、中文文档多</td><td>是</td><td>1-3 分钟</td></tr>
+<tr><td>在线转换</td><td>临时改一次、换电脑办公</td><td>否</td><td>1-2 分钟</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="扫描件直接转出来全是图片">扫描件直接转出来全是图片</h3>
+<p>扫描生成的 PDF 每一页本质是一张图片，用方法 1 或方法 5 转换后你会发现文档里只有一张张图，一个字都改不了。必须先走 OCR（文字识别），方法 2 的 Google Docs 上传时会自动识别，或者在转换工具里确认勾选了 OCR 选项。</p>
+<h3 id="转存-pdf-后版式跑偏-字体变了">转存 PDF 后版式跑偏、字体变了</h3>
+<p>在 Word 里改完再存成 PDF 时，如果原文件用了你电脑上没有的字体，Word 会替换字体，行高和分页全变。解决办法：在「文件」→「选项」→「保存」里勾选「将字体嵌入文件」，或者编辑时直接把字体换成系统里确定存在的字体（如宋体、微软雅黑）再导出。</p>
+<h3 id="直接打开-pdf-后忘了另存">直接打开 PDF 后忘了另存</h3>
+<p>用 Word 打开 PDF 时，标题栏会显示「兼容模式」，很多人改完直接 Ctrl+S，结果存出来还是一份转换中的 docx 或弹出格式警告。正确做法是改完立刻「另存为」，明确选择 .docx 或 PDF 格式，别依赖默认保存。</p>
+<h3 id="页码范围参数写错导致转换不完整">页码范围参数写错导致转换不完整</h3>
+<p>用命令行处理时，<code>-f</code> 和 <code>-l</code> 这类页码参数都是从 1 开始计数，写 0 会直接报错；qpdf 的页面范围语法是 <code>起始页-结束页</code>，中间必须用短横线，多段范围用逗号分隔（如 <code>1-3,5</code>）。跑批量命令前，先拿一个只有几页的小文件试一遍。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Word 2010 或更老的版本能直接编辑 PDF 吗？</strong></p>
+<p>不能。PDF Reflow 是 Word 2013 引入的功能，2010 及以前的版本打开 PDF 只会显示乱码或拒绝打开。老版本用户请走方法 2、3、5 或在线转换，转成 docx 后再用老 Word 编辑。</p>
+<p><strong>编辑完怎么把文档存回 PDF 格式？</strong></p>
+<p>Word 2010 之后的版本都内置了导出功能：「文件」→「另存为」，在保存类型里选 PDF；或者用「文件」→「导出」→「创建 PDF/XPS」。不需要额外装插件。</p>
+<p><strong>在手机上能改 PDF 吗？</strong></p>
+<p>可以。手机版 WPS 支持打开 PDF 并转换编辑；如果只是临时改几个字，用浏览器走在线转换也行，改完下载后用手机办公 App 打开继续处理。</p>
+<p><strong>编辑 PDF 会破坏原文件吗？</strong></p>
+<p>方法 1 在打开时会先在临时目录生成一份转换副本，原文件不动；方法 2 到方法 6 都会产生新文件。只要注意别在转换工具里选了「覆盖原文件」选项，原 PDF 始终是安全的，建议处理前复制一份备份。</p>
+<p><strong>转换后表格错位严重怎么办？</strong></p>
+<p>表格是 PDF 转 Word 的重灾区。先在转换后的文档里检查表格是否被拆成了独立文本框；如果错位严重，可以只截取表格所在页用方法 3 的 Draw 单独处理，或者在 Word 里删掉错位表格后手工重建——页数不多时，手工重建往往比反复调转换结果更快。</p>
+<h2 id="结尾">结尾</h2>
+<p>回到最初的问题：怎么在 Word 里编辑 PDF？答案取决于你的文件和场景——文字型 PDF 用 Word 直接打开最快，扫描件交给带 OCR 的方案，页面级操作用命令行几秒搞定，临时救急就开浏览器在线转。六条路都是完整可用的，挑一条照着步骤走，五分钟内你就能把那份 PDF 改成自己想要的样子。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#pdfediting">pdfediting</a><a class="tag" href="/tags.html#wordtutorial">wordtutorial</a><a class="tag" href="/tags.html#documentconversion">documentconversion</a><a class="tag" href="/tags.html#officeskills">officeskills</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
