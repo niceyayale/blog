@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>apt29: 6 Quick Methods That Actually Work</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/apt29.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>apt29: 6 Quick Methods That Actually Work</h1><div class="meta">2026-12-30</div><article><h1 id="apt29-6-quick-methods-that-actually-work">apt29: 6 Quick Methods That Actually Work</h1>
+<p>If you want to detect and shut down an APT29-style intrusion (password spraying, stolen tokens, malicious Office documents), the shortest path is: turn on Windows logon auditing and PowerShell script block logging, enforce MFA and block legacy authentication in your identity provider, and enable Microsoft Defender's Attack Surface Reduction rules. Those three moves cover the majority of techniques this group actually uses, and none of them require buying anything.</p>
+<p>This tutorial walks through six concrete methods you can execute today, on a single workstation or across a small fleet. Each one solves the problem on its own.</p>
+<h2 id="6-methods">6 Methods</h2>
+<h3 id="method-1-use-windows-built-in-auditing-and-event-viewer">Method 1: Use Windows Built-In Auditing and Event Viewer</h3>
+<p>APT29 campaigns rely heavily on password spraying and abnormal logon patterns, and Windows already logs the raw events for both — you just have to switch the right audit policies on.</p>
+<ol>
+<li>Open an elevated PowerShell window and enable logon auditing:</li>
+</ol>
+<p>   ``<code>    auditpol /set /subcategory:&quot;Logon&quot; /success:enable /failure:enable    auditpol /set /subcategory:&quot;Process Creation&quot; /success:enable    </code>``</p>
+<ol>
+<li>Expand the Security log so it doesn't overwrite itself within hours (default is 20 MB, which is far too small during a spray attack):</li>
+</ol>
+<p>   ``<code>    wevtutil sl Security /ms:268435456    </code>``</p>
+<p>   This sets the Security log to 256 MB.</p>
+<ol>
+<li>Turn on PowerShell script block logging, because APT29 operators lean on <code>powershell.exe</code> and <code>dotnet.exe</code> for in-memory execution. Open <code>gpmc.msc</code> (or the local Group Policy Editor <code>gpedit.msc</code>), navigate to <strong>Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell → Turn on PowerShell Script Block Logging</strong>, set it to <strong>Enabled</strong>. Every deobfuscated script now lands in the <code>PowerShell/Operational</code> log as Event ID 4104.</li>
+</ol>
+<ol>
+<li>Open Event Viewer (<code>eventvwr.msc</code>), go to the Security log, and filter for <strong>Event ID 4625</strong> (failed logon). The classic password-spray signature is: one source IP address producing dozens or hundreds of 4625 events within a few minutes, each against a *different* username, usually with Logon Type 3 (network logon).</li>
+</ol>
+<ol>
+<li>Also filter for <strong>Event ID 4624</strong> with Logon Type 9 (<code>NewCredentials</code>). That logon type appears when someone uses <code>runas /netonly</code> or similar token tricks — a technique APT29 has used for lateral movement.</li>
+</ol>
+<p>Once auditing is on, this method alone gives you a reliable early warning system, with zero additional software.</p>
+<h3 id="method-2-triage-with-command-line-tools">Method 2: Triage With Command Line Tools</h3>
+<p>When you suspect activity, you can extract the evidence directly from the event logs with PowerShell, without opening any GUI.</p>
+<ol>
+<li>Find which source IP addresses generate the most failed logons over the last 7 days:</li>
+</ol>
+<p>   ``<code>powershell    Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 20000 |      Group-Object -Property { $_.Properties[18].Value } |      Sort-Object Count -Descending |      Select-Object -First 10 Count, Name    </code>``</p>
+<p>   Property index 18 in Event 4625 is the source IP address. A single IP with hundreds of failures is your spray source.</p>
+<ol>
+<li>Do the reverse check — which usernames were attacked most:</li>
+</ol>
+<p>   ``<code>powershell    Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 20000 |      Group-Object -Property { $_.Properties[5].Value } |      Sort-Object Count -Descending |      Select-Object -First 10 Count, Name    </code>``</p>
+<ol>
+<li>Check for suspicious persistence in scheduled tasks. APT29 has historically used scheduled tasks to relaunch payloads with well-known system binaries:</li>
+</ol>
+<p>   ``<code>    schtasks /query /fo csv /v | findstr /i &quot;rundll32 regsvr32 powershell wscript&quot;    </code>``</p>
+<p>   Any scheduled task that launches <code>rundll32.exe</code> or <code>regsvr32.exe</code> from a user profile path instead of <code>C:\Windows\System32</code> deserves immediate investigation.</p>
+<ol>
+<li>Validate the digital signature of any suspicious binary:</li>
+</ol>
+<p>   ``<code>powershell    Get-AuthenticodeSignature &quot;C:\Users\Public\tool.exe&quot; |      Format-List Status, StatusMessage, SignerCertificate    </code>``</p>
+<p>   If <code>Status</code> returns anything other than <code>Valid</code>, treat the file as hostile. If the file claims to be <code>dotnet.exe</code> but sits outside <code>C:\Windows\Microsoft.NET</code>, that is masquerading (MITRE ATT&amp;CK T1036) and a hallmark of this actor's tradecraft.</p>
+<ol>
+<li>List Kerberos tickets to spot token abuse:</li>
+</ol>
+<p>   ``<code>    klist tickets    </code>``</p>
+<p>   Tickets for services or users you do not recognize indicate possible pass-the-ticket activity.</p>
+<h3 id="method-3-harden-microsoft-defender-with-asr-rules">Method 3: Harden Microsoft Defender With ASR Rules</h3>
+<p>APT29's phishing stage typically starts with a macro-laden Office document or a malicious <code>.lnk</code> file. Defender's Attack Surface Reduction (ASR) rules block exactly this chain, and they ship with Windows 10/11 and Windows Server.</p>
+<ol>
+<li>Enable cloud-delivered protection and sample submission in an elevated PowerShell:</li>
+</ol>
+<p>   ``<code>powershell    Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples    </code>``</p>
+<ol>
+<li>Enable the three ASR rules that matter most against this threat actor:</li>
+</ol>
+<p>   ``<code>powershell    Add-MpPreference -AttackSurfaceReductionRules_Ids D4F940AB-402B-4E35-A99A-700A8D4D785C -AttackSurfaceReductionRules_Actions Enabled    Add-MpPreference -AttackSurfaceReductionRules_Ids 92E97FA1-2EDF-4476-BDD6-9DD0B4DDDC7B -AttackSurfaceReductionRules_Actions Enabled    Add-MpPreference -AttackSurfaceReductionRules_Ids 3B57686E-A036-4E5A-B8E3-8F8A0E7B4DE5 -AttackSurfaceReductionRules_Actions Enabled    </code>``</p>
+<p>   In order, these block: Office applications from creating child processes, Office applications from injecting code into other processes, and Office applications from creating executable content. Each of the three GUIDs is a documented, fixed rule ID.</p>
+<ol>
+<li>Verify the rules actually applied:</li>
+</ol>
+<p>   ``<code>powershell    Get-MpPreference | Select-Object -ExpandProperty AttackSurfaceReductionRules_Ids    </code>``</p>
+<p>   You should see the three GUIDs listed.</p>
+<ol>
+<li>Run a full scan and review detections:</li>
+</ol>
+<p>   ``<code>powershell    Start-MpScan -ScanType FullScan    </code>``</p>
+<p>   ASR block events appear in <strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → Windows Defender → Operational</strong> as Event ID 1121.</p>
+<h3 id="method-4-lock-down-identity-in-the-cloud-portal">Method 4: Lock Down Identity in the Cloud Portal</h3>
+<p>Password spraying against Microsoft 365 never touches your Windows event logs — it happens at Entra ID (formerly Azure AD). The cloud portal is where this battle is actually fought, and the steps below are all built-in, no extra licensing tier beyond what most tenants already have.</p>
+<ol>
+<li>Sign in to the Microsoft Entra admin center as an administrator. Go to <strong>Monitoring → Sign-in logs</strong>, add a filter with <strong>Status = Failure</strong>, then group results by <strong>IP address</strong>. A password-spray campaign shows up as one IP (or a small rotating set) with hundreds of failures spread across many usernames.</li>
+</ol>
+<ol>
+<li>Go to <strong>Protection → Conditional Access → New policy</strong>. Set <strong>Users: All users</strong>, <strong>Target resources: All cloud apps</strong>, and under <strong>Grant</strong>, check <strong>Require multifactor authentication</strong>. Exclude one dedicated break-glass account so you cannot lock yourself out of the tenant. Enable the policy in report-only mode first for a week, then flip to On.</li>
+</ol>
+<ol>
+<li>Create a second Conditional Access policy to kill legacy authentication, because spray tooling prefers protocols that bypass MFA. Under <strong>Conditions → Client apps</strong>, select <strong>Exchange ActiveSync</strong> and <strong>Other clients</strong>, then set <strong>Grant: Block access</strong>. This single policy defeats most commodity spray scripts.</li>
+</ol>
+<ol>
+<li>To investigate possible token theft — APT29's signature move — open <strong>Users → [user] → Sign-in logs</strong> and switch to the <strong>Non-interactive sign-ins</strong> tab. Stolen session tokens show sign-ins from impossible locations with no password event. If you find one, click <strong>Revoke sessions</strong> on the user page immediately; this invalidates all refresh tokens in one click.</li>
+</ol>
+<h3 id="method-5-verify-your-software-supply-chain">Method 5: Verify Your Software Supply Chain</h3>
+<p>The 2020 SolarWinds compromise — the operation attributed to this same actor — taught the industry that the malicious code can arrive through a trusted, digitally signed installer. You can run a periodic supply-chain check with tools already on your machine.</p>
+<ol>
+<li>Inventory everything installed:</li>
+</ol>
+<p>   ``<code>    winget list    </code>``</p>
+<p>   Compare the output against your organization's approved software list. Anything unsigned or unrecognized gets checked next.</p>
+<ol>
+<li>Verify the digital signature of any binary you care about, especially management agents, backup tools, and anything with remote-execution capability:</li>
+</ol>
+<p>   ``<code>powershell    Get-AuthenticodeSignature &quot;C:\Program Files\Vendor\Agent.exe&quot; |      Format-List Status, StatusMessage, SignerCertificate    </code>``</p>
+<p>   The <code>SignerCertificate</code> subject should name the actual vendor. A <code>Valid</code> status with a certificate issued to an unrelated company is a red flag.</p>
+<ol>
+<li>Compare file hashes against values the vendor publishes:</li>
+</ol>
+<p>   ``<code>powershell    Get-FileHash &quot;C:\Program Files\Vendor\Agent.exe&quot; -Algorithm SHA256    </code>``</p>
+<p>   A mismatch means the binary on disk is not the one the vendor shipped.</p>
+<ol>
+<li>Confirm your patch cadence. Supply-chain and privilege-escalation exploits only work against unpatched systems:</li>
+</ol>
+<p>   ``<code>powershell    Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, InstalledOn    </code>``</p>
+<p>   If the newest update is more than two Patch Tuesdays old, that is the gap an intruder will use.</p>
+<h3 id="method-6-check-a-suspicious-file-online-no-installation">Method 6: Check a Suspicious File Online (No Installation)</h3>
+<p>This is the lowest-effort option when you just need a quick verdict on one file or hash, and it runs entirely in your browser. Copy the SHA256 hash you generated in Method 5, open VirusTotal in any browser, paste the hash into the search box, and press Enter — the service checks the hash against roughly 70 antivirus engines and shows detection ratios, file names it has historically been distributed as, MITRE ATT&amp;CK behavior tags, and contacted domains. You get a defensible answer in under a minute without installing anything, which makes it the natural first step before you escalate to the deeper local analysis in Methods 1 through 5.</p>
+<h2 id="method-comparison-table">Method Comparison Table</h2>
+<table><thead><tr><th>Method</th><th>Best for</th><th>Software needed</th><th>Time</th></tr></thead><tbody>
+<tr><td>1. Windows auditing + Event Viewer</td><td>Ongoing detection of spray and logon abuse</td><td>None</td><td>30–45 min setup, minutes per review</td></tr>
+<tr><td>2. Command line triage</td><td>Investigating a specific suspicious host</td><td>None</td><td>10–20 min per host</td></tr>
+<tr><td>3. Defender ASR rules</td><td>Stopping the initial phishing payload</td><td>None</td><td>15 min</td></tr>
+<tr><td>4. Identity lockdown (Entra)</td><td>Blocking password spray and token theft at the door</td><td>None (tenant admin access)</td><td>1–2 hours with testing</td></tr>
+<tr><td>5. Supply-chain verification</td><td>Catching trojanized signed software</td><td>None</td><td>30–60 min per cycle</td></tr>
+<tr><td>6. Online hash/file check</td><td>Quick verdict on a single file</td><td>Browser only</td><td>Under 1 minute</td></tr>
+</tbody></table>
+<h2 id="common-pitfalls">Common Pitfalls</h2>
+<h3 id="trusting-logon-type-alone">Trusting logon type alone</h3>
+<p>A failed-logon hunt that only looks for Logon Type 3 will miss activity coming through VPN endpoints or rotating residential proxies, which this actor is known to use. Logon type tells you *how* the connection was made, not *whether* it was legitimate — always pair it with source-IP grouping and an anomaly check on the network's owner (a home ISP appearing in a corporate logon stream is the tell).</p>
+<h3 id="deploying-asr-rules-straight-into-block-mode">Deploying ASR rules straight into block mode</h3>
+<p>Flipping all ASR rules to <code>Enabled</code> on day one in a large fleet routinely breaks legitimate line-of-business macros and generates a flood of tickets. Run each rule in audit mode first (<code>-AttackSurfaceReductionRules_Actions Audit</code>), watch Event ID 1122 entries for one or two weeks, then promote only the rules with zero false positives to <code>Enabled</code> (Event ID 1121 confirms a block).</p>
+<h3 id="letting-the-security-log-overwrite">Letting the Security log overwrite</h3>
+<p>The default Security log size is 20 MB. During an active spray attempt, that fills and begins overwriting in minutes on a busy domain controller, destroying the exact evidence you need. Set the log to at least 256 MB with the <code>wevtutil sl Security /ms:</code> command shown in Method 1, and forward events to a collector if you have one.</p>
+<h3 id="searching-windows-logs-for-cloud-attacks">Searching Windows logs for cloud attacks</h3>
+<p>The single most common mistake is hunting for a Microsoft 365 password-spray campaign in Windows Security events on workstations. Those events never reach the workstation — the spray stops at Entra ID's front door. Cloud spray evidence lives exclusively in the Entra sign-in logs (Method 4); on-premises Event ID 4625 only covers spray attempts against local or domain accounts reachable over the internal network.</p>
+<h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+<p><strong>Q: What exactly is apt29?</strong> A: APT29 is the identifier used by threat-intelligence firms for a state-linked Russian espionage group, also tracked as Cozy Bear, Midnight Blizzard, NOBELIUM, and The Dukes. It is known for the 2020 SolarWinds supply-chain compromise, large-scale password spraying against government and think-tank tenants, session-token theft, and Microsoft Teams phishing. The detection and hardening methods in this article target those specific behaviors.</p>
+<p><strong>Q: Is my home PC a realistic target?</strong> A: Directly, no. The group primarily targets government bodies, diplomatic organizations, defense contractors, IT service providers, and think tanks. Home users matter mainly when their personal Microsoft account is also used for work, or when their devices connect to a corporate network — in that case, Methods 3 and 4 still apply to you.</p>
+<p><strong>Q: Do I need a paid EDR product to run these checks?</strong> A: No. Every method above uses functionality that ships with Windows, Microsoft 365, or a browser. A dedicated EDR platform improves correlation and alerting at scale, but it is not a prerequisite for detecting spray attempts, blocking macro payloads, or validating binaries.</p>
+<p><strong>Q: How can I tell if my organization was already compromised?</strong> A: Four high-signal checks: unexpected MFA push prompts reported by users (MFA fatigue), sign-ins from impossible travel in Entra logs, OAuth application consents nobody requested (check <strong>Enterprise Applications → Consent and permissions</strong> in the Entra admin center), and scheduled tasks on servers launching <code>rundll32.exe</code> from user-writable paths.</p>
+<p><strong>Q: Should I just block the malicious IP addresses I find?</strong> A: You can, but expect it to be short-lived. This actor rotates through residential proxy networks, so a blocked IP today is a different IP tomorrow. IP blocks are a containment measure, not a defense — Conditional Access with MFA and legacy-auth blocking (Method 4) is what actually stops the credential attacks regardless of source address.</p>
+<p>None of these six methods require a budget line item or a new vendor relationship — everything runs on infrastructure you already own. Start with Method 1 and Method 3 on a single machine tonight, roll out Method 4 across your tenant this week, and you will have closed the door on the attack patterns this group has spent years perfecting.</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#apt29">apt29</a><a class="tag" href="/tags.html#threatdetection">threatdetection</a><a class="tag" href="/tags.html#windowssecurity">windowssecurity</a><a class="tag" href="/tags.html#incidentresponse">incidentresponse</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
