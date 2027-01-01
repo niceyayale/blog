@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>header analyzer？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/header-analyzer-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>header analyzer？快速就能上手的6种方法</h1><div class="meta">2027-01-01</div><article><h1 id="header-analyzer-快速就能上手的6种方法">header analyzer？快速就能上手的6种方法</h1>
+<p>想看一个网站返回了哪些 HTTP 响应头，最快的办法是按 F12 打开浏览器开发者工具的 Network 面板，点开任意一条请求就能看到完整的 header 列表，全程不超过 10 秒。如果你习惯命令行，<code>curl -sD -</code> 一条命令同样能拿到全部响应头。下面这 6 种方法都能独立完成分析，按你的使用习惯挑一个照做即可。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法一-浏览器开发者工具-无需装任何东西">方法一：浏览器开发者工具（无需装任何东西）</h3>
+<p>所有主流浏览器都自带这套功能，操作步骤如下：</p>
+<ol>
+<li>在目标网页上按 <code>F12</code>（macOS 上是 <code>Cmd + Option + I</code>），打开开发者工具。</li>
+<li>切换到 <strong>Network</strong>（网络）标签页。</li>
+<li>按 <code>F5</code> 刷新页面，让它捕获请求。</li>
+<li>点击请求列表中的第一条（通常是 HTML 文档本身），右侧会显示详情。</li>
+<li>在 <strong>Headers</strong> 子标签下查看 <strong>Response Headers</strong> 区域，这里就是服务器返回的全部响应头，包括 <code>Content-Type</code>、<code>Cache-Control</code>、<code>Set-Cookie</code>、<code>Strict-Transport-Security</code> 等。</li>
+</ol>
+<p>几个关键点：如果列表里找不到 Response Headers，可能是被折叠了，点一下展开箭头即可；想看请求头则看 Request Headers 区域；想看某个具体资源（图片、JS 文件）的头，在 Network 列表里点对应的那一行。这个方法的局限是只能看浏览器实际访问的页面，无法指定自定义的请求方式。</p>
+<h3 id="方法二-curl-linux-macos-windows-10-以上自带">方法二：curl（Linux / macOS / Windows 10 以上自带）</h3>
+<p>curl 是最经典的命令行 header analyzer 方式，打开终端直接执行：</p>
+<pre><code class="language-bash">curl -sD - -o /dev/null https://example.com</code></pre>
+<p>参数解释：<code>-s</code> 关闭进度显示，<code>-D -</code> 表示把响应头 dump 到标准输出，<code>-o /dev/null</code> 把响应体丢弃、只留头部（Windows 上把 <code>/dev/null</code> 换成 <code>NUL</code>）。</p>
+<p>常用变体：</p>
+<ul>
+<li>只发 HEAD 请求、不下载响应体：<code>curl -I https://example.com</code>，速度快，适合只关心头部时使用。</li>
+<li>强制走 HTTP/1.1 观察 <code>Server</code> 等头：<code>curl -I --http1.1 https://example.com</code>。</li>
+<li>同时查看请求头和响应头、排查跳转：<code>curl -sv -o /dev/null https://example.com 2&gt;&amp;1 | grep -i &quot;&lt; &quot;</code>，<code>-v</code> 会输出 <code>&gt; </code> 开头的请求行和 <code>&lt; </code> 开头的响应行。</li>
+<li>追踪整个重定向链上每一跳的头：<code>curl -sIL https://example.com</code>，<code>-L</code> 会跟随跳转并打印每一段的头部。</li>
+</ul>
+<h3 id="方法三-windows-powershell-invoke-webrequest">方法三：Windows PowerShell（Invoke-WebRequest）</h3>
+<p>Windows 用户不装任何工具，用系统自带的 PowerShell 就能做：</p>
+<pre><code class="language-powershell">$r = Invoke-WebRequest -Uri &quot;https://example.com&quot; -Method Head
+$r.Headers</code></pre>
+<p><code>-Method Head</code> 表示只请求头部。如果服务器对 HEAD 请求处理不规范，改用 <code>-Method Get</code>，再取 <code>$r.Headers</code>。想看某个具体的头，比如 <code>Content-Type</code>，执行 <code>$r.Headers[&quot;Content-Type&quot;]</code> 即可。注意 PowerShell 7+ 里 Headers 是大小写不敏感的哈希表，直接按键名取值就行；旧版 Windows PowerShell 5.1 中部分头（如 <code>Set-Cookie</code>）可能不会被完整暴露，遇到这种情况换方法二。</p>
+<p>macOS / Linux 用户对应的等价命令是 <code>wget</code>：</p>
+<pre><code class="language-bash">wget -S --spider https://example.com 2&gt;&amp;1</code></pre>
+<p><code>-S</code> 打印服务器响应，<code>--spider</code> 表示不下载文件，输出里的 <code>HTTP/</code> 开头各行就是响应头。</p>
+<h3 id="方法四-python-脚本-适合批量检查">方法四：Python 脚本（适合批量检查）</h3>
+<p>需要一次性检查多个域名、或把结果存档时，用 Python 几行搞定：</p>
+<pre><code class="language-python">import requests
+
+r = requests.head(&quot;https://example.com&quot;, allow_redirects=True, timeout=10)
+for k, v in r.headers.items():
+    print(f&quot;{k}: {v}&quot;)
+print(&quot;最终状态码:&quot;, r.status_code)
+print(&quot;经过跳转次数:&quot;, len(r.history))</code></pre>
+<p>要点：<code>allow_redirects=True</code> 让它自动跟随 301/302 并记录每一跳（存在 <code>r.history</code> 里，每项的 <code>.headers</code> 都能单独查看）；<code>timeout=10</code> 防止挂死；如果只想确认安全头是否存在，可以加一句判断，例如 <code>r.headers.get(&quot;Strict-Transport-Security&quot;)</code> 返回 <code>None</code> 就说明没配 HSTS。批量场景把 URL 放进列表循环即可。</p>
+<h3 id="方法五-httpie-语法更友好的命令行工具">方法五：HTTPie（语法更友好的命令行工具）</h3>
+<p>curl 参数记不住的话，HTTPie 的语法更直观。安装后（macOS 用 <code>brew install httpie</code>，Windows 用 <code>winget install HTTPie.HTTPie</code>）执行：</p>
+<pre><code class="language-bash">http -v --no-body --print=hb HEAD https://example.com</code></pre>
+<p><code>--no-body</code> 只看头部，<code>--print=hb</code> 控制输出范围（h 为响应头、b 为响应体、H 为请求头）。如果只想看响应头，简化成 <code>http HEAD https://example.com --print=h</code> 就行。它默认彩色高亮、自动格式化 JSON，检查带认证头的接口时写起来比 curl 少打很多字符。</p>
+<h3 id="方法六-在线工具-最省事的一种">方法六：在线工具（最省事的一种）</h3>
+<p>不想敲命令、不想装软件的话，用在线 header analyzer 打开即用：在搜索引擎搜 &quot;HTTP header checker&quot; 或直接搜 header analyzer，任意打开一个这类在线工具，把目标网址粘进输入框，点检查按钮，几秒内就会以分组列表的形式展示全部响应头，很多工具还会顺手标注哪些安全头（CSP、HSTS、X-Content-Type-Options 等）缺失。它特别适合两种场景：一是你手上只有手机或平板、没法开命令行；二是需要把分析结果截图发给同事或客户，在线工具的排版通常比终端输出更适合分享。代价是目标网站会把请求来源识别为工具服务器而非你的浏览器，个别网站会对这类请求做拦截，遇到返回异常时换方法二验证即可。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>浏览器开发者工具</td><td>日常调试、查看页面加载过程中所有请求的头</td><td>否</td><td>约 10 秒</td></tr>
+<tr><td>curl</td><td>快速确认单个 URL 的响应头、排查重定向链</td><td>否（多数系统自带）</td><td>约 10 秒</td></tr>
+<tr><td>PowerShell / wget</td><td>Windows 环境下的临时检查、写自动化脚本</td><td>否</td><td>约 1 分钟</td></tr>
+<tr><td>Python requests</td><td>批量检查多个域名、结果存档与告警</td><td>需装 Python 及 requests 库</td><td>约 5 分钟（含写脚本）</td></tr>
+<tr><td>HTTPie</td><td>经常做接口调试、希望命令行输出更易读</td><td>需安装</td><td>约 2 分钟（含安装）</td></tr>
+<tr><td>在线工具</td><td>无本地环境、需要美观结果截图分享</td><td>否</td><td>约 5 秒</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="用-curl-i-时代理或缓存返回了假头">用 curl -I 时代理或缓存返回了假头</h3>
+<p><code>curl -I</code> 发的是 HEAD 请求，部分 CDN 和缓存层对 HEAD 的处理路径和 GET 不一致，可能返回与真实访问不同的头部。确认缓存相关头（如 <code>X-Cache</code>、<code>Age</code>、<code>Cache-Control</code>）时，务必用 <code>curl -sD - -o /dev/null</code> 发完整 GET 请求再对照。</p>
+<h3 id="本地测试看到的是代理的头而不是源站的">本地测试看到的是代理的头而不是源站的</h3>
+<p>开了系统代理或 VPN 时，响应头里的 <code>Server</code>、<code>Via</code> 等字段可能来自代理节点。排查时先临时关闭代理，或在 curl 中显式加 <code>--noproxy &quot;*&quot;</code>，否则你会得出错误结论。</p>
+<h3 id="看到了头不代表浏览器真的执行了">看到了头不代表浏览器真的执行了</h3>
+<p>服务器返回了 <code>Content-Security-Policy</code> 或 <code>Strict-Transport-Security</code>，不代表配置正确——语法错误会导致浏览器整条忽略。在 DevTools 的 Console 里如有 CSP 报错，说明策略本身有问题，此时要看的是报错信息而不是响应头是否存在。</p>
+<h3 id="忽略大小写导致取不到头">忽略大小写导致取不到头</h3>
+<p>HTTP 头名理论上不区分大小写，但自己写脚本时用精确匹配（如 <code>headers[&quot;content-type&quot;]</code>）可能取不到值为 <code>Content-Type</code> 的项。Python 里改用 <code>r.headers.get(&quot;Content-Type&quot;)</code> 这类不区分大小写的字典访问，curl 输出用 <code>grep -i</code> 过滤，都能规避这个问题。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>问：Request Headers 和 Response Headers 有什么区别？</strong> 答：Request Headers 是你的浏览器发给服务器的（如 <code>User-Agent</code>、<code>Cookie</code>、<code>Accept</code>），Response Headers 是服务器返回给你的（如 <code>Content-Type</code>、<code>Cache-Control</code>）。排查缓存和安全配置看后者，排查请求被拒看前者。</p>
+<p><strong>问：Set-Cookie 在开发者工具里能看到，但 curl 里没有？</strong> 答：很可能是因为你用了 <code>-I</code> 发 HEAD 请求，或响应经过了 <code>HttpOnly</code> 标记的 cookie——<code>HttpOnly</code> 只是限制 JavaScript 读取，curl 仍能看到，真正的原因通常是 HEAD 请求走了不同路径。改用完整 GET（<code>curl -sD - -o /dev/null</code>）对比即可定位。</p>
+<p><strong>问：如何只检查安全相关的响应头？</strong> 答：用 <code>curl -sD - -o /dev/null https://example.com | grep -iE &quot;strict-transport|content-security|x-frame|x-content-type&quot;</code>，一条命令筛出常见安全头，缺哪个一目了然。</p>
+<p><strong>问：重定向之后头变了，怎么看到每一跳？</strong> 答：curl 加 <code>-L</code> 即可：<code>curl -sIL https://example.com</code> 会打印重定向链上每一段的响应头；Python 里检查 <code>r.history</code> 列表，每一项都有独立的 <code>.headers</code>。</p>
+<p><strong>问：分析结果显示某响应头出现了两次，正常吗？</strong> 答：<code>Set-Cookie</code> 出现多次是正常的（每个 cookie 一条）。其他头出现重复值时，HTTP 规范会用逗号合并成一个值，如果工具显示为独立两行，通常是服务器配置或中间层叠加导致，需要在源站和代理层分别检查。</p>
+<h2 id="结尾">结尾</h2>
+<p>看懂 HTTP 响应头是排查缓存、安全配置和接口问题的基础技能。日常随手查一个用浏览器 F12，写脚本批量跑用 Python，手机上或临时分享给同事时用在线工具——工具没有高低之分，选当下环境里上手最快的那一个，把注意力放回头部内容本身的分析上，才是解决问题最快的路径。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#httpheaders">httpheaders</a><a class="tag" href="/tags.html#curl">curl</a><a class="tag" href="/tags.html#devtools">devtools</a><a class="tag" href="/tags.html#debugging">debugging</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
