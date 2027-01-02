@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>großbuchstaben in kleinbuchstaben umwandeln？快速就能上手的6种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/grobuchstaben-in-kleinbuchstaben-umwandeln-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>großbuchstaben in kleinbuchstaben umwandeln？快速就能上手的6种方法</h1><div class="meta">2027-01-02</div><article><h1 id="großbuchstaben-in-kleinbuchstaben-umwandeln-快速就能上手的6种方法">großbuchstaben in kleinbuchstaben umwandeln？快速就能上手的6种方法</h1>
+<p>把大写字母转成小写，最快的做法是：在 Word 里选中文字按 Shift+F3，一秒完成；在 Excel 里用 LOWER 函数（德文版是 KLEIN）；在终端里一行命令搞定。如果想把 großbuchstaben in kleinbuchstaben umwandeln 处理得毫不费力，下面 6 种方法按场景选一种即可，都不复杂。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-word-wps-的-更改大小写">方法 1：Word / WPS 的「更改大小写」</h3>
+<p>适合处理文档里的零散段落。</p>
+<ol>
+<li>用鼠标选中要转换的文字（可以是一句话，也可以是整篇文档，用 Ctrl+A 全选）。</li>
+<li>点击「开始」选项卡 →「字体」分组里的「更改大小写」按钮（图标是 Aa）。</li>
+<li>在下拉菜单里选「小写」，德语变音字母 Ä、Ö、Ü 会自动变成 ä、ö、ü。</li>
+<li>更快的方式：选中文字后直接按 Shift+F3，会在「全部大写 → 全部小写 → 每词首字母大写」三种状态之间循环，按到小写为止。笔记本电脑如果没反应，试试同时按住 Fn 键。</li>
+</ol>
+<p>WPS 文字的操作路径几乎一样，同样在「开始」选项卡里能找到 Aa 图标。</p>
+<h3 id="方法-2-excel-的-lower-klein-函数">方法 2：Excel 的 LOWER / KLEIN 函数</h3>
+<p>适合批量处理表格里的某一列数据。</p>
+<ol>
+<li>假设原始大写文本在 A 列，在 B1 输入公式：英文版 Excel 用 <code>=LOWER(A1)</code>，德文版 Excel 用 <code>=KLEIN(A1)</code>。</li>
+<li>按住 B1 右下角的填充柄往下拖，整列一次性转换完毕。</li>
+<li>转换完成后，选中 B 列全部结果，Ctrl+C 复制，再点右键 →「选择性粘贴」→ 选「值」，把公式变成纯文本，最后删掉 A 列即可。</li>
+</ol>
+<p>变音字母在这里同样处理正确：MÜNCHEN 会变成 münchen。</p>
+<h3 id="方法-3-windows-powershell">方法 3：Windows PowerShell</h3>
+<p>适合不想打开任何编辑器、快速转一段文本或一个文件的情况。</p>
+<p>按 Win 键，输入 powershell 回车打开窗口，然后：</p>
+<ul>
+<li>转换单段文本，直接输入：<code>&quot;HALLO WELT&quot;.ToLower()</code>，回车后输出 <code>hallo welt</code>。</li>
+<li>转换整个文本文件，输入：</li>
+</ul>
+<pre><code class="language-powershell">Get-Content C:\daten\eingabe.txt | ForEach-Object { $_.ToLower() } | Set-Content C:\daten\ausgabe.txt</code></pre>
+<p>如果源文件是 UTF-8 编码，给 Get-Content 加上 <code>-Encoding UTF8</code> 参数，否则 ü、ä 这类字母可能变成乱码。</p>
+<h3 id="方法-4-linux-macos-终端的-tr-命令">方法 4：Linux / macOS 终端的 tr 命令</h3>
+<p>适合脚本批量处理和服务器环境。</p>
+<p>基本写法：</p>
+<pre><code class="language-bash">tr 'A-Z' 'a-z' &lt; eingabe.txt &gt; ausgabe.txt</code></pre>
+<p>也可以先快速试一小段：<code>echo &quot;GROSSBUCHSTABEN&quot; | tr 'A-Z' 'a-z'</code>。</p>
+<p>要注意：tr 是按字节工作的，在 UTF-8 编码下 Ä、Ö、Ü 不会被转换。如果文件里有变音字母，改用 Perl 一行命令：</p>
+<pre><code class="language-bash">perl -CSD -pe 'tr[A-ZÄÖÜ][a-zäöü]' &lt; eingabe.txt &gt; ausgabe.txt</code></pre>
+<p><code>-CSD</code> 让 Perl 按 UTF-8 读写标准输入输出，变音字母就能正确变小写了。</p>
+<h3 id="方法-5-libreoffice-writer-的菜单功能">方法 5：LibreOffice Writer 的菜单功能</h3>
+<p>适合没有装 Word、又要处理正式文档的情况。</p>
+<ol>
+<li>打开 LibreOffice Writer，载入文档并选中目标文字。</li>
+<li>依次点击菜单：格式 → 文字 → 小写字母（德文界面是 Format → Text → Kleinbuchstaben）。</li>
+<li>转换立即生效，原有字体、加粗等格式保持不变。</li>
+</ol>
+<p>LibreOffice 在 Windows、macOS、Linux 上都能免费使用，这是它的实用之处。</p>
+<h3 id="方法-6-在线网页转换">方法 6：在线网页转换</h3>
+<p>这是最省事的一种：不用装任何软件，打开浏览器就能做 großbuchstaben in kleinbuchstaben umwandeln。搜索“大小写转换”或“gross in klein umwandeln”找到在线工具页面，把文本粘贴进输入框，点一下转换按钮，结果立刻显示出来，复制走即可。变音字母（ÄÖÜ、äöü）和 ß 都能正确处理。临时转一段署名、地址或几行文字时，这种方式几乎零成本；缺点是文本需要粘贴到网页上，处理机密内容时要先斟酌一下。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Word / WPS 更改大小写</td><td>文档里的段落、全文</td><td>已有 Office 或 WPS 即可</td><td>几秒</td></tr>
+<tr><td>Excel LOWER / KLEIN 函数</td><td>表格整列数据</td><td>已有 Excel 即可</td><td>1~2 分钟</td></tr>
+<tr><td>PowerShell</td><td>单段文本、单个文件</td><td>Windows 自带</td><td>1 分钟</td></tr>
+<tr><td>tr / Perl 命令</td><td>脚本、批量文件、服务器</td><td>Linux/macOS 自带</td><td>1 分钟</td></tr>
+<tr><td>LibreOffice Writer</td><td>没有 Word 时的文档处理</td><td>需安装（免费）</td><td>2 分钟</td></tr>
+<tr><td>在线网页版</td><td>临时转换零散文本</td><td>不需要</td><td>几秒</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="tr-转不动德语变音字母">tr 转不动德语变音字母</h3>
+<p>这是命令行里最容易撞上的问题。UTF-8 编码下 ä 占两个字节，tr 只认单字节，结果 ÄÖÜ 原样不动，看起来像“命令失灵”。处理德语文本时直接用上面给出的 Perl 命令，或者先用 <code>locale</code> 确认系统字符集。</p>
+<h3 id="excel-公式转换后原数据还在">Excel 公式转换后原数据还在</h3>
+<p>LOWER 函数的结果放在辅助列里，如果你直接删了原列，公式会全部报错 #REF!。正确顺序是：先复制公式列 → 选择性粘贴为「值」→ 再删原列。顺序反了就前功尽弃。</p>
+<h3 id="powershell-读文件出现乱码">PowerShell 读文件出现乱码</h3>
+<p>Windows PowerShell 5.1 默认按系统区域编码读取文件，德语 Windows 下通常是 ANSI，而很多文件实际是 UTF-8。文件里有 ü 却显示成乱字符时，先加 <code>-Encoding UTF8</code> 再转换，不要急着怀疑命令写错了。</p>
+<h3 id="全部转小写会破坏德语正字法">全部转小写会破坏德语正字法</h3>
+<p>德语所有名词首字母必须大写（Haus、Straße），句子开头也必须大写。把整篇德语文章做 großbuchstaben in kleinbuchstaben umwandeln 之后，名词和句首全变成了小写，交给老师或客户就是错误文本。正式文档建议只转换确实需要小写的部分，或者转换后手动恢复名词大写。</p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="shift-f3-按了没反应怎么办">Shift+F3 按了没反应怎么办？</h3>
+<p>先确认真的选中了文字（只点光标不选区是无效的）。其次检查是否按到了 Fn 键锁定：很多笔记本上 F3 默认是音量键，需要 Fn+Shift+F3。另外，如果选中的是数字或图片，Word 会忽略这个快捷键。</p>
+<h3 id="pdf-里的文字能转小写吗">PDF 里的文字能转小写吗？</h3>
+<p>能，但要先把文字复制出来。文字版 PDF 直接复制到 Word，再用 Shift+F3 转换即可；扫描版 PDF 本质是图片，复制不出来，需要先用 OCR 工具识别成文字，再走同样的流程。</p>
+<h3 id="转换会改变字体和排版吗">转换会改变字体和排版吗？</h3>
+<p>不会。改大小写只替换字符本身，字体、字号、颜色、加粗都原样保留。唯一例外是 Excel 公式：结果是“活的”，换数据会跟着变，所以正式使用前记得粘贴为值。</p>
+<h3 id="几百个文件要批量转小写-怎么办">几百个文件要批量转小写，怎么办？</h3>
+<p>用脚本。Linux/macOS 下在目录里执行 <code>for f in *.txt; do tr 'A-Z' 'a-z' &lt; &quot;$f&quot; &gt; &quot;klein_$f&quot;; done</code>；Windows 下用 PowerShell 的 Get-ChildItems 遍历文件夹，对每个文件执行前面第 3 种方法的管道命令。手动一个个复制粘贴在这种场景下不现实。</p>
+<h3 id="德语的-ß-有对应的大写字母吗">德语的 ß 有对应的大写字母吗？</h3>
+<p>传统上没有，ß 永远写作小写。2017 年德国正字法正式收录了大写形式 ẞ（Unicode 编码 U+1E9E），但日常文本极少用到，做小写转换时 ß 保持不变，不需要特殊处理。</p>
+<h2 id="结语">结语</h2>
+<p>无论你面对的是一段文字、一张表格还是一整个文件夹，上面 6 条路径都能独立完成 großbuchstaben in kleinbuchstaben umwandeln：文档用 Shift+F3，表格用 LOWER/KLEIN，命令行用 PowerShell 或 tr，临时需求交给在线网页。挑一条和你的场景匹配的，照着步骤做一遍，下次再遇到就能闭眼操作。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#caseconversion">caseconversion</a><a class="tag" href="/tags.html#uppercase">uppercase</a><a class="tag" href="/tags.html#lowercase">lowercase</a><a class="tag" href="/tags.html#texttools">texttools</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
