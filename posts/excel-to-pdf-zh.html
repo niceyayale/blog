@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>excel to pdf？快速就能上手的 6 种方法</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/excel-to-pdf-zh.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>excel to pdf？快速就能上手的 6 种方法</h1><div class="meta">2027-01-02</div><article><h1 id="excel-to-pdf-快速就能上手的-6-种方法">excel to pdf？快速就能上手的 6 种方法</h1>
+<p>把 Excel 转成 PDF，最快的路径是：打开文件，按 F12（另存为），在保存类型里选 PDF，点保存，全程不超过 30 秒。如果不想装任何软件，也可以直接在浏览器里用在线转换完成。本文整理了 6 种可独立解决问题的做法，并给出参数细节和对比表，按需选用即可。</p>
+<h2 id="6-种方法">6 种方法</h2>
+<h3 id="方法-1-excel-内置-导出-功能-官方路径">方法 1：Excel 内置「导出」功能（官方路径）</h3>
+<ol>
+<li>打开工作簿，点击左上角「文件」→「导出」→「创建 PDF/XPS 文档」。</li>
+<li>在弹出的发布窗口中点「选项」，这里有两个关键参数：</li>
+</ol>
+<ul>
+<li>「发布内容」选「整个工作簿」可导出全部工作表；默认只导出「活动工作表」，多 Sheet 文件容易在这里丢内容。</li>
+<li>勾选「ISO 19005-1 (PDF/A)」可生成归档级 PDF，长期保存场景建议开启。</li>
+</ul>
+<ol>
+<li>点「发布」，选择保存路径即可。</li>
+</ol>
+<p>导出前建议先到「页面布局」选项卡检查纸张方向（纵向/横向）和缩放方式，选「将工作表调整为一页」可以避免列被切到第二页。</p>
+<h3 id="方法-2-虚拟打印机-打印为-pdf">方法 2：虚拟打印机「打印为 PDF」</h3>
+<ol>
+<li>按 Ctrl+P 打开打印界面。</li>
+<li>打印机下拉框选「Microsoft Print to PDF」（Windows 10/11 系统自带，无需安装）。</li>
+<li>先在同一界面的「页面设置」里确认方向和纸张大小，点「打印」后选择保存位置。</li>
+</ol>
+<p>这条路的好处是：凡是能打开 Excel 的软件（包括 WPS、LibreOffice）都能走同一套打印流程，参数位置也基本一致。</p>
+<h3 id="方法-3-wps-表格-输出为-pdf">方法 3：WPS 表格「输出为 PDF」</h3>
+<ol>
+<li>打开文件，点左上角「文件」→「输出为 PDF」。</li>
+<li>在输出设置中可勾选「整个工作簿」或指定工作表；「批注」一项可选是否把单元格批注一并导出。</li>
+<li>点「开始输出」，完成后自动打开输出目录。</li>
+</ol>
+<p>WPS 这一步是免费功能，不需要会员，日常文件够用。</p>
+<h3 id="方法-4-libreoffice-命令行批量转换">方法 4：LibreOffice 命令行批量转换</h3>
+<p>适合一次处理几十个文件的场景。安装 LibreOffice 后，在命令行执行：</p>
+<pre><code>soffice --headless --convert-to pdf --outdir D:\output D:\files\报表.xlsx</code></pre>
+<p>参数说明：</p>
+<ul>
+<li><code>--headless</code>：无界面运行，不弹出窗口。</li>
+<li><code>--convert-to pdf</code>：目标格式，也可写成 <code>--convert-to pdf:calc_pdf_Export</code> 调用 Calc 专用的导出过滤器。</li>
+<li><code>--outdir</code>：输出目录，必填，否则文件生成在当前工作目录。</li>
+</ul>
+<p>如果要每个工作表合成一页（不按打印分页切断），可以写成：</p>
+<pre><code>soffice --headless --convert-to 'pdf:calc_pdf_Export:{&quot;SinglePageSheets&quot;:{&quot;type&quot;:&quot;boolean&quot;,&quot;value&quot;:true}}' --outdir D:\output 文件.xlsx</code></pre>
+<p>把这条命令放进 <code>.bat</code> 批处理里配合 <code>for %f in (*.xlsx)</code> 循环，就能一键转换整个文件夹。</p>
+<h3 id="方法-5-python-脚本自动化">方法 5：Python 脚本自动化</h3>
+<p>适合需要定时把报表转 PDF 的场景。前提是本机装有 Excel，然后 <code>pip install pywin32</code>，代码如下：</p>
+<pre><code class="language-python">import win32com.client
+
+excel = win32com.client.Dispatch(&quot;Excel.Application&quot;)
+excel.Visible = False
+wb = excel.Workbooks.Open(r&quot;D:\files\报表.xlsx&quot;)
+# Type=0 表示导出为 PDF
+wb.ExportAsFixedFormat(Type=0, Filename=r&quot;D:\output\报表.pdf&quot;)
+wb.Close(False)
+excel.Quit()</code></pre>
+<p>关键参数是 <code>ExportAsFixedFormat</code> 的 <code>Type=0</code>（PDF）和 <code>Type=1</code>（XPS）；还可以追加 <code>Quality=0</code>（标准质量）或 <code>IgnorePrintAreas=True</code>（忽略打印区域，导出全部内容）。</p>
+<h3 id="方法-6-浏览器在线转换-最省事的一种">方法 6：浏览器在线转换（最省事的一种）</h3>
+<ol>
+<li>在浏览器里打开任意一款 Excel 转 PDF 的在线转换网页。</li>
+<li>点击上传按钮，选择本地 xlsx 文件，等待上传完成。</li>
+<li>网站自动开始转换，完成后点「下载」把 PDF 存回本地。</li>
+</ol>
+<p>整个过程不用装软件，手机上也能操作，临时转一个文件基本一分钟内搞定。涉及敏感数据的文件则建议回到前 5 种本地方法处理。</p>
+<h2 id="方法对比表">方法对比表</h2>
+<table><thead><tr><th>方法</th><th>适合场景</th><th>是否需要装软件</th><th>耗时</th></tr></thead><tbody>
+<tr><td>Excel 内置导出</td><td>日常单文件、要求还原度</td><td>否（已装 Excel）</td><td>30 秒左右</td></tr>
+<tr><td>打印为 PDF</td><td>任何能打开文件的软件里快速导出</td><td>否</td><td>30 秒左右</td></tr>
+<tr><td>WPS 输出 PDF</td><td>用 WPS 办公的用户</td><td>否（已装 WPS）</td><td>30 秒左右</td></tr>
+<tr><td>LibreOffice 命令行</td><td>批量转换几十上百个文件</td><td>是</td><td>单文件数秒，批量省时</td></tr>
+<tr><td>Python 脚本</td><td>定时任务、自动报表</td><td>是</td><td>配置 10 分钟，之后全自动</td></tr>
+<tr><td>在线转换</td><td>临时文件、没装 Office 的电脑</td><td>否</td><td>1 分钟左右</td></tr>
+</tbody></table>
+<h2 id="常见踩坑">常见踩坑</h2>
+<h3 id="只导出了第一个工作表">只导出了第一个工作表</h3>
+<p>Excel 默认导出「活动工作表」，文件里有多个 Sheet 时其余全部丢失。解决：在「文件→导出→选项」里把发布内容改成「整个工作簿」，或按住 Ctrl 选中多个 Sheet 再操作。</p>
+<h3 id="表格被切断或出现大片空白页">表格被切断或出现大片空白页</h3>
+<p>打印区域没设置、或者有隐性空白列（比如某列只是被空格填充），都会让 PDF 多出几页空白。解决：先选中实际数据范围，在「页面布局→打印区域→设置打印区域」，再执行转换；空白列按 Ctrl+- 删除。</p>
+<h3 id="转出来字太小挤成一团">转出来字太小挤成一团</h3>
+<p>「将工作表调整为一页」这种缩放会把宽表硬压进一页纸，行数一多字号就缩到看不清。解决：宽表改横向纸张（页面布局→纸张方向→横向），或拆分成多个打印页，不要依赖单页压缩。</p>
+<h3 id="命令行转换后中文变方块或乱码">命令行转换后中文变方块或乱码</h3>
+<p>用 LibreOffice 批量转换时，如果文档用了系统里没安装的字体（如某些企业定制字体），替换后会错位。解决：先在 LibreOffice 里打开原文件确认显示正常，缺什么字体就装什么字体，再跑命令。</p>
+<h2 id="常见问题">常见问题</h2>
+<p><strong>Q1：转换后 PDF 里的公式还能自动计算吗？</strong> 不能。PDF 是固定版式，所有数值变成静态文字。需要继续计算的报表保留 xlsx 原件，PDF 只作为存档或分发版本。</p>
+<p><strong>Q2：转换后超链接和批注去哪了？</strong> Excel 导出 PDF 时，单元格批注默认不导出（WPS 里可手动勾选保留），指向外部文件的超链接通常会失效，指向网页的链接一般还能点。重要批注建议单独整理后再随 PDF 一并发送。</p>
+<p><strong>Q3：不想装软件，临时转一个文件怎么办？</strong> 用方法 6 的在线转换，浏览器打开网页、上传、下载三步完成。要注意的是，第 6 种方法里提到的这类在线服务会把文件上传到对方服务器，涉及合同、财务数据的文件请改用本地方法。</p>
+<p><strong>Q4：为什么同一个文件，导出的 PDF 和打印预览长得不一样？</strong> 两者读取的是同一套页面设置，但如果中途改过缩放比例或打印机默认纸张（A4 与 Letter 混用），版式就会漂移。统一在「页面布局→页面设置」里确认纸张大小后再导出。</p>
+<p><strong>Q5：PDF 文件太大怎么压缩？</strong> 导出时选「最小文件大小（联机发布和打印）」这个质量选项，通常能把体积降一半以上；含大量图片的表格，可先把图片分辨率降到 150 dpi 再转换。</p>
+<p>以上 6 条路径覆盖了从单文件应急到批量自动化的全部场景，日常用方法 1 三十秒搞定，批量任务交给方法 4 的命令行，基本不会再为 excel to pdf 这件事卡壳。</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#exceltopdf">exceltopdf</a><a class="tag" href="/tags.html#pdfexport">pdfexport</a><a class="tag" href="/tags.html#batchconversion">batchconversion</a><a class="tag" href="/tags.html#pdf？快速就能上手的">pdf？快速就能上手的</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>egregor ransomware: 6 Quick Methods That Actually Work</title><link rel="canonical" href="https://niceyayale.github.io/blog/posts/egregor-ransomware.html"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"></head><body><header class="site"><div class="wrap"><a class="brand" href="/">Bing Blog</a><nav><a href="/">文章</a><a href="/tags.html">标签</a><a href="/about.html">关于</a><a href="/rss.xml">RSS</a></nav></div></header><main class="wrap"><h1>egregor ransomware: 6 Quick Methods That Actually Work</h1><div class="meta">2027-01-02</div><article><h1 id="egregor-ransomware-6-quick-methods-that-actually-work">egregor ransomware: 6 Quick Methods That Actually Work</h1>
+<p>The fastest way to deal with Egregor ransomware is a three-step emergency sequence: disconnect the infected machine from the network, verify which files were encrypted (look for ransom notes named <code>NOTICE.txt</code> and files with altered extensions), then restore from an offline backup — there is no public free decryptor. Everything beyond that first containment step is about confirming the infection, recovering data safely, and closing the entry point so it does not happen twice. This guide walks through six concrete methods, in the order most responders actually use them.</p>
+<h2 id="the-6-methods">The 6 Methods</h2>
+<h3 id="method-1-isolate-the-machine-using-built-in-windows-tools">Method 1: Isolate the Machine Using Built-In Windows Tools</h3>
+<p>Egregor is a double-extortion operation: it exfiltrates your data before encrypting it. Every minute the machine stays connected, it may be copying more files or encrypting network shares. Cut connectivity first, before you investigate anything.</p>
+<p>Steps on Windows 10/11:</p>
+<ol>
+<li>Press <code>Win + R</code>, type <code>ncpa.cpl</code>, and press Enter.</li>
+<li>Right-click your Ethernet adapter and choose <strong>Disable</strong>. Do the same for any Wi-Fi adapter.</li>
+<li>Block all inbound traffic at the host firewall level as a second layer. Open an elevated Command Prompt and run:</li>
+</ol>
+<p>   ``<code>    netsh advfirewall set allprofiles state on    netsh advfirewall set allprofiles firewallpolicy blockinboundalways,allowoutbound    </code>``</p>
+<ol>
+<li>If the machine is a server, disable its RDP listener immediately with:</li>
+</ol>
+<p>   ``<code>    reg add &quot;HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server&quot; /v fDenyTSConnections /t REG_DWORD /d 1 /f    </code>``</p>
+<ol>
+<li>Do <strong>not</strong> shut the machine down. Keep it powered on and running — volatile memory may later help incident responders identify the initial loader (Egregor campaigns typically used Qakbot or Bazar backdoor loaders), and force shutdown can destroy that evidence.</li>
+</ol>
+<p>This method alone stops the bleeding. It does not decrypt anything, but nothing else should start until it is done.</p>
+<h3 id="method-2-confirm-the-infection-and-map-the-damage">Method 2: Confirm the Infection and Map the Damage</h3>
+<p>Egregor is often misidentified because it rebranded from Maze in September 2020 and changed indicators across campaigns. Before restoring anything, confirm what you are dealing with.</p>
+<p>Steps:</p>
+<ol>
+<li>Search the encrypted directories for the ransom note. Egregor drops a file typically named <code>NOTICE.txt</code> containing ransom instructions and a Tor .onion contact address. Search with:</li>
+</ol>
+<p>   ``<code>    dir /s /b C:\NOTICE.txt    </code>``</p>
+<ol>
+<li>Check the file extensions. Egregor appends a random extension that varies per victim (for example, a random string appended after the original extension). Note the exact suffix on a few affected files — that string is an IOC (indicator of compromise) you can give to your security vendor and your insurer.</li>
+<li>Check whether Volume Shadow Copies were destroyed. The ransomware runs shadow-copy deletion commands; verify with:</li>
+</ol>
+<p>   ``<code>    vssadmin list shadows    </code>``    If it returns &quot;No items found,&quot; local shadow-copy recovery (Method 4) will not work, and you must go straight to offline backups.</p>
+<ol>
+<li>Check event logs for the entry vector. Run <code>eventvwr.msc</code>, open <strong>Windows Logs → Security</strong>, and filter Event ID 4625 (failed logons). Thousands of 4625 events in a short window followed by a successful 4624 logon on port 3389 is the classic RDP brute-force signature Egregor affiliates used.</li>
+<li>If you have any EDR or antivirus console, pull the detection history for the previous 72 hours and look for Cobalt Strike beacon detections — Egregor affiliates routinely used Cobalt Strike for lateral movement before deployment.</li>
+</ol>
+<h3 id="method-3-restore-from-an-offline-backup">Method 3: Restore from an Offline Backup</h3>
+<p>This is the only reliable data-recovery path, because no free decryptor for Egregor has been released.</p>
+<p>Steps:</p>
+<ol>
+<li>Physically disconnect the backup drive from the network before restoring. If your backup was mapped as a network share with a domain account, verify it still has intact file counts:</li>
+</ol>
+<p>   ``<code>    dir /s Z:\ &gt; filecount.txt    </code>`<code>    Compare </code>filecount.txt` against your last known-good inventory. Ransomware affiliates deliberately delete or encrypt accessible backups, so never assume the backup is clean.</p>
+<ol>
+<li>If you use Windows File History: plug in the backup drive, open <strong>Settings → Update &amp; Security → Backup → More options → Restore files from a current backup</strong>, select the affected folders, and choose a restore point dated before the encryption timestamp. You can find that timestamp by right-clicking an encrypted file → <strong>Properties → Details</strong>.</li>
+<li>If you use a backup suite such as Veeam Agent (free edition works), boot the recovery media, choose <strong>File Level Restore</strong>, and mount the last backup before the incident date. Restore only data volumes first; leave the system drive for a rebuild (Method 5), because you cannot trust an OS that hosted the malware.</li>
+<li>After restoring, spot-check files: open a sample from each restored directory and confirm the content is intact and unencrypted.</li>
+</ol>
+<h3 id="method-4-attempt-local-recovery-paths">Method 4: Attempt Local Recovery Paths</h3>
+<p>If <code>vssadmin list shadows</code> in Method 2 showed surviving shadow copies, you may be able to recover earlier file versions without a full backup restore.</p>
+<p>Steps:</p>
+<ol>
+<li>Right-click an affected folder → <strong>Restore previous versions</strong>. Browse the listed snapshots; if one predates the attack, copy the needed files out to a clean external drive (do not restore in place until the machine is rebuilt).</li>
+<li>From an elevated Command Prompt, you can also list retrievable versions per volume:</li>
+</ol>
+<p>   ``<code>    vssadmin list shadows /for=C:    </code>``</p>
+<ol>
+<li>If no shadow copies exist but OneDrive (or another cloud-sync folder) was involved, check the cloud recycle bin — most providers retain previous versions for 30 days, and encrypted local files that synced up can often be rolled back to a pre-encryption version from the web interface's version history.</li>
+<li>Check the Recycle Bin and any temp directories for partial plaintext copies. Egregor encrypts and renames in place, but large-file staging by the exfiltration component sometimes leaves recoverable fragments.</li>
+</ol>
+<p>Set expectations correctly: local recovery succeeds in maybe a minority of Egregor cases because the ransomware aggressively deletes shadows. Treat this method as a bonus check, not your primary plan.</p>
+<h3 id="method-5-rebuild-the-machine-and-close-the-entry-point">Method 5: Rebuild the Machine and Close the Entry Point</h3>
+<p>Do not clean and keep an OS that ran Egregor. The affiliate had hands-on-keyboard access for days — they created persistence, added accounts, and possibly installed a remote-access tool you have not found.</p>
+<p>Steps:</p>
+<ol>
+<li>Perform a full reinstallation: boot from Windows installation media, delete all partitions on the system drive, and install clean. Choose <strong>Custom install</strong>, not in-place upgrade.</li>
+<li>Before reconnecting the rebuilt machine to the LAN, harden the RDP surface, which is the most common Egregor affiliate entry point:</li>
+</ol>
+<ul>
+<li>Open <code>secpol.msc</code> → <strong>Account Lockout Policy</strong> → set lockout threshold to 5 attempts and duration to 15 minutes.</li>
+<li>Enforce Network Level Authentication: <code>reg add &quot;HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp&quot; /v UserAuthentication /t REG_DWORD /d 1 /f</code></li>
+<li>Restrict RDP by source IP with a firewall rule:</li>
+</ul>
+<p>     ``<code>      netsh advfirewall firewall add rule name=&quot;RDP Restricted&quot; dir=in action=allow protocol=TCP localport=3389 remoteip=10.0.0.0/8      </code>``</p>
+<ul>
+<li>For internet-facing servers, put RDP behind a VPN instead of exposing port 3389 at all.</li>
+</ul>
+<ol>
+<li>Rotate every credential that existed on the infected machine: domain admin passwords, service accounts, VPN accounts, and any stored browser passwords. Assume all of them were harvested.</li>
+<li>Patch the perimeter. Scan the rebuilt machine with Windows Defender full scan, enable <strong>Controlled Folder Access</strong> (<code>Settings → Windows Security → Virus &amp; threat protection → Ransomware protection → Controlled folder access → On</code>), which blocks untrusted processes from writing to Documents, Pictures, and other protected folders.</li>
+</ol>
+<h3 id="method-6-the-one-you-can-do-in-a-browser">Method 6: The One You Can Do in a Browser</h3>
+<p>The single lowest-effort step in this whole process is analyzing the ransom note and a sample encrypted file through a browser-based malware analysis service — nothing to install, no configuration, you open the page, upload the sample, and read the verdict. You get an automated behavioral report confirming the ransomware family, the file extensions it appends, and the registry keys or processes it touches, typically within a couple of minutes. That report is genuinely useful: it is the evidence package you hand to law enforcement, your cyber insurer, and any responder you hire, and it prevents you from mislabeling the incident when the extension looks unfamiliar. Submit the ransom note text and one or two encrypted files — never the whole disk — and treat the report as corroborating evidence for what you established in Method 2, not a replacement for it.</p>
+<h2 id="method-comparison-table">Method Comparison Table</h2>
+<table><thead><tr><th>Method</th><th>Best For</th><th>Requires Software Install</th><th>Time</th></tr></thead><tbody>
+<tr><td>1. Isolate with built-in tools</td><td>First 5 minutes of any suspected infection</td><td>No</td><td>2–5 minutes</td></tr>
+<tr><td>2. Confirm infection and IOCs</td><td>Identifying scope before restoration</td><td>No</td><td>20–40 minutes</td></tr>
+<tr><td>3. Restore from offline backup</td><td>Full data recovery when backups exist</td><td>Depends on your backup suite</td><td>1–4 hours</td></tr>
+<tr><td>4. Local recovery (shadow copies, cloud versions)</td><td>Surviving snapshots or synced folders</td><td>No</td><td>15–30 minutes</td></tr>
+<tr><td>5. Rebuild and harden</td><td>Eliminating attacker persistence</td><td>No (uses OS built-ins)</td><td>2–6 hours</td></tr>
+<tr><td>6. Browser-based sample analysis</td><td>Getting a fast, documented verdict without installing anything</td><td>No</td><td>Under 10 minutes</td></tr>
+</tbody></table>
+<h2 id="common-pitfalls">Common Pitfalls</h2>
+<h3 id="paying-and-assuming-you-will-get-files-back">Paying and Assuming You Will Get Files Back</h3>
+<p>Egregor operated as ransomware-as-a-service, meaning the affiliate who attacked you negotiated separately from the developers. Victims who paid sometimes received working decryptors, but there are documented cases of partial, broken, or delayed decryption. There is also no guarantee your data is deleted from the leak site once you pay. Consult law enforcement and your insurer before any payment decision — in several jurisdictions, paying may itself carry legal implications.</p>
+<h3 id="restoring-onto-a-compromised-machine">Restoring Onto a Compromised Machine</h3>
+<p>The most expensive mistake in real incidents: restoring terabytes of data onto a machine where Qakbot or a Cobalt Strike beacon is still resident, then watching the affiliate re-encrypt everything within hours. Always rebuild the OS (Method 5) before reconnecting restored data. Restore data to a clean machine, never to the infected one.</p>
+<h3 id="trusting-the-first-decryptor-you-find">Trusting the First &quot;Decryptor&quot; You Find</h3>
+<p>Because Egregor never received a public free decryptor, fake decryptors circulated that were themselves malware or paid scams. Download recovery tools only from the official channels of established security vendors, and verify any file hash the vendor publishes before executing anything on a recovered machine.</p>
+<h3 id="ignoring-the-lateral-movement">Ignoring the Lateral Movement</h3>
+<p>Egregor affiliates rarely attack just one machine. If <code>vssadmin list shadows</code> is empty on the server and file shares across the LAN got encrypted simultaneously, the attacker had domain credentials. Rebuilding one workstation while the adversary still holds a domain admin account means the incident will repeat. Scope the compromise network-wide before declaring it over.</p>
+<h2 id="faq">FAQ</h2>
+<p><strong>Q: What exactly is Egregor ransomware?</strong> A: It is a double-extortion ransomware family that first appeared around September 2020, widely assessed as a successor to the Maze operation. It encrypts files with strong symmetric encryption wrapped under RSA, drops a <code>NOTICE.txt</code> ransom note, exfiltrates data before encryption, and threatens publication on a leak site. It spread mainly through Qakbot and Bazar loader infections, RDP brute force, and vulnerability exploitation, and was disrupted by a coordinated international law-enforcement action in February 2021.</p>
+<p><strong>Q: Is there a free decryptor?</strong> A: No public free decryptor for Egregor was ever released. Any site or individual claiming otherwise should be treated as a scam. Data recovery therefore depends on backups, shadow copies, or cloud version history — which is why Methods 3 and 4 matter more than anything else in this guide.</p>
+<p><strong>Q: Should I pay the ransom?</strong> A: That is a business and legal decision, not a technical one. Payment does not reliably restore access, may fund a criminal operation, and in some jurisdictions and insurance policies carries compliance consequences. Law enforcement agencies generally advise against paying. Contact your insurer and local cybercrime authority first.</p>
+<p><strong>Q: Is Egregor still a threat today?</strong> A: The original operation was disrupted in early 2021 after coordinated raids, but the affiliates and loaders behind it did not disappear — the same crews and toolchains resurfaced in later campaigns. The defense playbook in this article (RDP hardening, offline backups, credential rotation) remains the correct response regardless of which successor operation attacks you.</p>
+<p><strong>Q: How long does full recovery usually take?</strong> A: With verified offline backups, most small organizations restore data within one to two days, with the full rebuild and credential rotation taking several more. Without backups, recovery drags into weeks or never fully happens — which is the actual reason to keep at least one backup copy physically offline and unreachable from domain credentials.</p>
+<p>Recovering from Egregor ransomware is unglamorous work: contain, verify, restore from something that was never reachable by the attacker, then rebuild and rotate everything. None of the six methods above is magic on its own, but executed in order, they resolve the incident without guesswork — and if you only take one habit away, make it Method 1 plus an offline backup schedule, because those two together decide whether an infection is a bad afternoon or a company-ending event.</p></article><p style="margin-top:32px"><a class="tag" href="/tags.html#ransomware">ransomware</a><a class="tag" href="/tags.html#incidentresponse">incidentresponse</a><a class="tag" href="/tags.html#datarecovery">datarecovery</a><a class="tag" href="/tags.html#windowssecurity">windowssecurity</a></p></main><footer class="site"><div class="wrap">静态博客 · 内容来自 content/articles</div></footer></body></html>
